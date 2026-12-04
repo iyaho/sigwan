@@ -195,4 +195,38 @@ do $$ begin
 end $$;
 commit;
 
+-- 10. ping — 로그인 없이도 부를 수 있다 (매일 깨우기용) ─────────────────────
+begin;
+select set_config('role', 'anon', true);
+do $$ begin
+  assert public.ping() is not null, 'anon이 ping을 못 부른다';
+end $$;
+commit;
+
+-- 11. 계정 삭제 — 본인 것만, 모든 데이터가 같이 사라진다 ────────────────────
+begin;
+select set_config('role', 'anon', true);
+do $$ begin
+  begin
+    perform public.delete_my_account();
+    raise exception 'anon이 delete_my_account를 불렀다';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+commit;
+begin;
+select pg_temp.as_user(:B);
+do $$ begin
+  perform public.delete_my_account();
+end $$;
+commit;
+do $$ begin
+  assert (select count(*) from auth.users where id = 'bbbbbbbb-0000-0000-0000-000000000002') = 0, 'B 계정이 남았다';
+  assert (select count(*) from public.tasks where user_id = 'bbbbbbbb-0000-0000-0000-000000000002') = 0, 'B의 할 일이 남았다';
+  assert (select count(*) from public.timetables where user_id = 'bbbbbbbb-0000-0000-0000-000000000002') = 0, 'B의 시간표가 남았다';
+  assert (select count(*) from public.sync_state where user_id = 'bbbbbbbb-0000-0000-0000-000000000002') = 0, 'B의 rev 카운터가 남았다';
+  assert (select count(*) from auth.users where id = 'aaaaaaaa-0000-0000-0000-000000000001') = 1, 'A까지 지워졌다';
+  assert (select count(*) from public.tasks where user_id = 'aaaaaaaa-0000-0000-0000-000000000001') > 0, 'A의 할 일까지 지워졌다';
+end $$;
+
 select 'ALL PASSED';

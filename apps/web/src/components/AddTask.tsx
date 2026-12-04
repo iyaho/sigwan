@@ -1,9 +1,10 @@
 import type { Task } from '@sigwan/core';
-import { GRADE_COLOR, GRADE_LABEL, priorityScore, sortByPriority } from '@sigwan/core';
+import { GRADE_COLOR, GRADE_LABEL, parseQuickAdd, priorityScore, sortByPriority } from '@sigwan/core';
 import type * as React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { dueFields } from '../lib/taskDate';
 import { useStore } from '../store';
+import { TAG_COLORS } from './Sidebar';
 
 /**
  * 3.3 직접 추가 — 칸을 나눈 폼.
@@ -15,6 +16,9 @@ import { useStore } from '../store';
  *  4. 저장 전에 등급·순위를 보여준다. 이게 없으면 중요도가 전부 3으로 남고
  *     점수 공식의 I 항(가중치 0.4)이 죽는다
  *  5. 중요도는 접지 않는다 — 접힌 필드는 사실상 안 쓰인다
+ *
+ * 그리고 웹은 한 줄 입력도 받는다(3.3) — 제목 칸에 「내일 3시 보고서 2h #학교 !5」라고 쓰면
+ * 읽은 것을 칩으로 보여 주고, 그 값이 아래 칸보다 우선한다. 칩을 누르면 읽지 않고 제목으로 둔다.
  */
 
 const ymd = (d: Date) =>
@@ -55,7 +59,7 @@ const EST_CHIPS: [string, number][] = [
 ];
 
 export function AddTask({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { addTask, tags, tasks, revealTask } = useStore();
+  const { addTask, addTag, scheduleTask, tags, tasks, revealTask } = useStore();
   const ref = useRef<HTMLDialogElement>(null);
 
   const [title, setTitle] = useState('');
@@ -78,6 +82,21 @@ export function AddTask({ open, onClose }: { open: boolean; onClose: () => void 
   const [startAt, setStartAt] = useState('');
   const [scheduleNow, setScheduleNow] = useState(false);
   const [busy, setBusy] = useState(false);
+  /** 칩을 눌러 「읽지 마」라고 한 토큰의 시작 위치. 제목을 고치면 위치가 바뀌므로 비운다 */
+  const [ignored, setIgnored] = useState<Set<number>>(new Set());
+
+  // 3.3 한 줄 입력 — 읽은 값이 아래 칸보다 우선한다
+  const parsed = useMemo(() => parseQuickAdd(title, new Date(), ignored), [title, ignored]);
+  const quick = parsed.tokens.length > 0;
+  const hasDate = parsed.tokens.some((t) => t.kind === 'date' || t.kind === 'range' || t.kind === 'time');
+  const eff = {
+    title: quick ? parsed.title : title,
+    dateStr: hasDate ? parsed.date : dateStr,
+    timeStr: hasDate ? (parsed.time ?? '') : timeStr,
+    estMin: parsed.estimateMin ?? estMin,
+    importance: parsed.importance ?? importance,
+    startAt: parsed.startDate ?? startAt,
+  };
 
   useEffect(() => {
     const d = ref.current;
@@ -98,17 +117,18 @@ export function AddTask({ open, onClose }: { open: boolean; onClose: () => void 
     setNotes('');
     setStartAt('');
     setScheduleNow(false);
+    setIgnored(new Set());
   }
 
   // 3.3-3 — kind는 입력이 결정한다
   const draft = useMemo((): Partial<Task> & { title: string } => {
     return {
-      title: title || '(제목 없음)',
-      estimate_min: estMin,
-      importance,
-      ...dueFields(dateStr, timeStr),
+      title: eff.title || '(제목 없음)',
+      estimate_min: eff.estMin,
+      importance: eff.importance,
+      ...dueFields(eff.dateStr, eff.timeStr),
     };
-  }, [title, dateStr, timeStr, estMin, importance]);
+  }, [eff.title, eff.dateStr, eff.timeStr, eff.estMin, eff.importance]);
 
   // 3.3-4 — 저장 전 등급·순위 미리보기. 중요도를 4→5로 바꾸면 여기가 즉시 바뀐다.
   const preview = useMemo(() => {
@@ -123,13 +143,29 @@ export function AddTask({ open, onClose }: { open: boolean; onClose: () => void 
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!title.trim() || busy) return;
+    if (!eff.title.trim() || busy) return;
     setBusy(true);
     try {
+      // #태그 — 있는 이름이면 그 태그, 없으면 만든다
+      const ids = [...tagIds];
+      for (const name of parsed.tags) {
+        const found = tags.find((t) => t.name.toLowerCase() === name.toLowerCase());
+        const id = found?.id ?? (await addTag(name, TAG_COLORS[(tags.length + ids.length) % TAG_COLORS.length] as string));
+        if (id && !ids.includes(id)) ids.push(id);
+      }
       const id = await addTask(
-        { ...draft, title, notes: notes.trim() || null, start_at: startAt ? new Date(startAt).toISOString() : null },
-        { tagIds, scheduleNow },
+        {
+          ...draft,
+          title: eff.title,
+          notes: notes.trim() || null,
+          start_at: eff.startAt ? new Date(`${eff.startAt}T00:00:00`).toISOString() : null,
+        },
+        { tagIds: ids, scheduleNow },
       );
+      // @14:00 — 그 시각에 바로 블록을 잡는다. 날짜가 없으면 오늘
+      if (parsed.blockAt) {
+        await scheduleTask(id, new Date(`${eff.dateStr ?? ymd(new Date())}T${parsed.blockAt}:00`));
+      }
       revealTask(id);
       reset();
       onClose();
@@ -157,11 +193,33 @@ export function AddTask({ open, onClose }: { open: boolean; onClose: () => void 
               autoFocus
               className="txt"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                if (ignored.size) setIgnored(new Set());
+              }}
               placeholder="무엇을 해야 하나"
               maxLength={200}
             />
           </label>
+          {quick ? (
+            <div className="qa-row">
+              <span className="sub-label">읽은 것</span>
+              {parsed.tokens.map((t) => (
+                <button
+                  key={t.start}
+                  type="button"
+                  className="chip qa-chip"
+                  title={`「${t.text}」 — 누르면 읽지 않고 제목에 둔다`}
+                  onClick={() => setIgnored((s) => new Set(s).add(t.start))}
+                >
+                  {t.label} <span aria-hidden>×</span>
+                </button>
+              ))}
+              <span className="hint qa-hint">아래 칸보다 우선한다</span>
+            </div>
+          ) : (
+            <p className="hint qa-hint">한 줄로도 된다 — 내일 3시 보고서 2h #학교 !5 · @14:00이면 바로 블록</p>
+          )}
 
           <div className="fld">
             <span className="fld-label">언제까지</span>
@@ -316,7 +374,7 @@ export function AddTask({ open, onClose }: { open: boolean; onClose: () => void 
                 checked={scheduleNow}
                 onChange={(e) => setScheduleNow(e.target.checked)}
               />
-              <span>지금 블록 잡기 — 현재 시각부터 {fmtEst(estMin)}짜리 블록을 만든다</span>
+              <span>지금 블록 잡기 — 현재 시각부터 {fmtEst(eff.estMin)}짜리 블록을 만든다</span>
             </label>
 
             <label className="fld">
@@ -341,7 +399,7 @@ export function AddTask({ open, onClose }: { open: boolean; onClose: () => void 
             </span>
             <span className="add-preview-text">{sentence(draft, preview)}</span>
           </div>
-          <button type="submit" className="primary-btn" disabled={!title.trim() || busy}>
+          <button type="submit" className="primary-btn" disabled={!eff.title.trim() || busy}>
             추가
           </button>
         </footer>

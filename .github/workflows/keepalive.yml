@@ -1,0 +1,23 @@
+name: Supabase keepalive
+
+# Supabase 무료 플랜은 일주일 동안 DB 요청이 없으면 프로젝트를 멈춘다 (2026-12 실제로 멈췄다).
+# 매일 한 번 ping()을 불러 깨워 둔다 — 데이터는 읽지 않는다 (supabase/migrations/…_ping_and_delete.sql).
+# 주소와 publishable 키는 공개 값이다 (packages/core/src/auth.ts, 명세 부록 A.5).
+#
+# 주의: GitHub는 60일 동안 커밋이 없는 레포의 예약 실행을 스스로 끈다. 그러면 Actions 탭에서 다시 켠다.
+on:
+  schedule:
+    - cron: '17 18 * * *' # 매일 03:17 KST
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ping
+        env:
+          URL: https://dqhoxkdzhmqyfquohxao.supabase.co
+          KEY: sb_publishable_8w3LPQUars5szedfCa_JAA_-VdWv2e_
+        run: |
+          curl -fsS -X POST "$URL/rest/v1/rpc/ping" \
+            -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}'

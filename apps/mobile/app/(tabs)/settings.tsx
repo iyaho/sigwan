@@ -4,6 +4,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pendingCount, signOut, sync } from '@/account';
 import { AccountSheet } from '@/components/AccountSheet';
+import { DeleteAccountSheet } from '@/components/DeleteAccountSheet';
 import { TagSheet } from '@/components/TagSheet';
 import { resetAll } from '@/db/sqlite';
 import { useStore } from '@/store';
@@ -21,6 +22,7 @@ export default function SettingsScreen() {
   const { tasks, tags, routines, settings, load, account, syncStatus } = useStore();
   const [tagSheet, setTagSheet] = useState(false);
   const [accountSheet, setAccountSheet] = useState(false);
+  const [deleteSheet, setDeleteSheet] = useState(false);
 
   const syncLabel =
     syncStatus.state === 'syncing'
@@ -83,6 +85,7 @@ export default function SettingsScreen() {
             <InfoRow label={`@${account.username}`} value={syncLabel} />
             <Link label="지금 동기화" onPress={() => void sync.syncNow()} />
             <Link label="로그아웃" value="이 기기의 데이터를 지운다" onPress={() => void logout()} />
+            <Link label="계정 삭제" value="되돌릴 수 없다" onPress={() => setDeleteSheet(true)} />
           </>
         ) : (
           <>
@@ -111,6 +114,7 @@ export default function SettingsScreen() {
 
       <TagSheet open={tagSheet} onClose={() => setTagSheet(false)} />
       <AccountSheet open={accountSheet} onClose={() => setAccountSheet(false)} />
+      <DeleteAccountSheet open={deleteSheet} onClose={() => setDeleteSheet(false)} />
     </View>
   );
 }

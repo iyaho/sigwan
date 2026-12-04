@@ -1063,3 +1063,13 @@ textarea.txt { resize: vertical; }
 .acct .ghost-btn, .acct .primary-btn { align-self: flex-start; }
 .acct-dialog { width: min(400px, calc(100vw - 32px)); }
 .acct-err { margin: var(--sp-3) 0 0; font-size: var(--fs-sm); color: #e5484d; }
+.acct-del { align-self: flex-start; background: none; border: 0; padding: 0; font-size: var(--fs-xs); color: var(--text-faint); text-decoration: underline; cursor: pointer; }
+.acct-del:hover { color: #e5484d; }
+.primary-btn.acct-danger { background: #e5484d; border-color: #e5484d; }
+
+/* ── 3.3 한 줄 입력 — 제목 칸에서 읽은 것 ───────────────────── */
+.qa-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -6px 0 var(--sp-4); }
+.qa-chip { padding: 3px 10px; font-size: var(--fs-xs); border-color: var(--accent); color: var(--accent); }
+.qa-chip span { opacity: 0.6; margin-left: 2px; }
+.qa-hint { margin: -6px 0 var(--sp-4); }
+.qa-row .qa-hint { margin: 0; }

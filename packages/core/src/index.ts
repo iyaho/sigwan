@@ -6,6 +6,7 @@ export * from './repo';
 export * from './id';
 export * from './mock';
 export * from './progress';
+export * from './quickadd';
 export * from './taskDate';
 export * from './auth';
 export * from './calendar';

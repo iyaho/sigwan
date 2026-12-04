@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Task } from './types';
+import type { Block, Task } from './types';
 import { filterByView, viewProgress } from './views';
-import { todayWidgetData } from './widget';
+import { todayWidgetData, upNextWidgetData, urgentWidgetData } from './widget';
 
 const NOW = new Date('2026-09-16T10:00:00+09:00');
 const TODAY = '2026-09-16';
@@ -130,5 +130,51 @@ describe('todayWidgetData — 앱 「오늘」과 같은 답', () => {
     expect(todayWidgetData([], new Date('2026-09-16T00:30:00+09:00')).dateLabel).toBe(
       '9월 16일 (수)',
     );
+  });
+});
+
+describe('upNextWidgetData — 앱 「지금부터 6시간」과 같은 창', () => {
+  const blk = (id: string, s: string, e: string, task_id: string | null = null): Block => ({
+    id, user_id: 'u', task_id, title: task_id ? null : id, start_at: at(s), end_at: at(e),
+    is_all_day: false, source: 'manual', deleted_at: null, updated_at: NOW.toISOString(), rev: 0,
+  });
+  const t1 = task({ id: 'hw', title: '과제', due_at: at('2026-09-16T12:00:00+09:00'), importance: 5 });
+
+  it('진행 중인 것과 6시간 안에 시작하는 것만, 시작 순으로', () => {
+    const items = upNextWidgetData(
+      [
+        blk('later', '2026-09-16T15:00:00+09:00', '2026-09-16T16:00:00+09:00'),
+        blk('now', '2026-09-16T09:30:00+09:00', '2026-09-16T11:00:00+09:00', 'hw'),
+        blk('past', '2026-09-16T08:00:00+09:00', '2026-09-16T09:00:00+09:00'),
+        blk('far', '2026-09-16T17:00:00+09:00', '2026-09-16T18:00:00+09:00'),
+      ],
+      [t1],
+      NOW,
+    );
+    expect(items.map((i) => i.id)).toEqual(['now', 'later']);
+    expect(items[0]).toMatchObject({ title: '과제', taskId: 'hw', when: '진행 중', dur: '1.5시간', running: true });
+    expect(items[0]!.color).not.toBeNull();
+    expect(items[1]).toMatchObject({ title: 'later', taskId: null, when: '15:00', dur: '1시간', color: null });
+  });
+});
+
+describe('urgentWidgetData — 급한 순 맨 위 세 개', () => {
+  it('인박스·완료·지운 것은 빼고 점수 순으로 세 개, 마감 표시', () => {
+    const items = urgentWidgetData(
+      [
+        task({ id: 'a', due_at: at('2026-09-15T18:00:00+09:00') }),
+        task({ id: 'b', due_at: at('2026-09-16T14:00:00+09:00'), importance: 5 }),
+        task({ id: 'c', due_at: at('2026-09-17T09:00:00+09:00') }),
+        task({ id: 'd', due_at: at('2026-10-01T09:00:00+09:00') }),
+        task({ id: 'inbox', kind: 'someday' }),
+        task({ id: 'done', due_at: at('2026-09-15T00:00:00+09:00'), status: 'done' }),
+        task({ id: 'gone', due_at: at('2026-09-15T00:00:00+09:00'), deleted_at: NOW.toISOString() }),
+      ],
+      NOW,
+    );
+    expect(items).toHaveLength(3);
+    expect(items.map((i) => i.id)).not.toContain('d');
+    expect(Object.fromEntries(items.map((i) => [i.id, i.due]))).toEqual({ a: '지남', b: '오늘 14:00', c: '내일' });
+    expect(items[0]!.grade).toBe('지금당장');
   });
 });

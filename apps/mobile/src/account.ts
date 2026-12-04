@@ -132,3 +132,22 @@ export async function signOut() {
   useStore.setState({ account: null, syncStatus: { state: 'off', lastAt: null, error: null } });
   await useStore.getState().load();
 }
+
+/**
+ * 9.4 계정 삭제 — 비밀번호로 한 번 더 로그인해 본인임을 확인하고, 서버의 모든 데이터(delete_my_account →
+ * CASCADE)와 이 기기의 데이터를 지운다. 되돌릴 수 없다. 웹과 같다.
+ */
+export async function deleteAccount(password: string) {
+  const username = useStore.getState().account?.username;
+  if (!username) throw new Error('로그인 상태가 아니다');
+  const check = await supabase.auth.signInWithPassword({ email: authEmail(username), password });
+  if (check.error) throw new Error(authErrorMessage(check.error));
+  const { error } = await supabase.rpc('delete_my_account');
+  if (error) throw new Error(`계정을 지우지 못했다: ${error.message}`);
+  sync.stop();
+  await supabase.auth.signOut({ scope: 'local' });
+  session = null;
+  await resetAll();
+  useStore.setState({ account: null, syncStatus: { state: 'off', lastAt: null, error: null } });
+  await useStore.getState().load();
+}

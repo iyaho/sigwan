@@ -1,17 +1,11 @@
 import type { WidgetTaskHandlerProps } from 'react-native-android-widget';
 import { TOGGLE } from './TodayWidget';
-import { renderToday, TODAY, toggleFromWidget } from './today';
+import { toggleFromWidget, WIDGETS } from './today';
 
-/**
- * 위젯 이름 → 그리는 함수. 이름은 app.json의 plugins.react-native-android-widget.widgets[].name과
- * 정확히 같아야 한다. 어긋나면 위젯이 빈 채로 뜨고 에러도 안 난다.
- */
-const nameToRender = {
-  [TODAY]: renderToday,
-} as const;
 
 export async function widgetTaskHandler(props: WidgetTaskHandlerProps) {
-  const render = nameToRender[props.widgetInfo.widgetName as keyof typeof nameToRender];
+  // 이름이 app.json과 어긋나면 위젯이 빈 채로 뜨고 에러도 안 난다 — 그래서 여기서 경고를 남긴다
+  const render = WIDGETS[props.widgetInfo.widgetName as keyof typeof WIDGETS];
 
   if (!render) {
     console.warn(`[widget] 등록되지 않은 위젯 이름: ${props.widgetInfo.widgetName}`);
