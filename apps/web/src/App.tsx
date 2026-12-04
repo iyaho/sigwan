@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AddTask } from './components/AddTask';
 import { AutoSchedule } from './components/AutoSchedule';
 import { DetailPanel } from './components/DetailPanel';
+import { LoginScreen } from './components/Account';
 import { initAccount } from './lib/account';
 import { Settings } from './components/Settings';
 import { Sidebar } from './components/Sidebar';
@@ -13,7 +14,7 @@ import { useLayout } from './lib/layout';
 import { useStore } from './store';
 
 export default function App() {
-  const { ready, load, setZoom, setOrigin, search, setSearch, select, notice, setNotice, propose } =
+  const { ready, account, authChecked, setZoom, setOrigin, search, setSearch, select, notice, setNotice, propose } =
     useStore();
   const searchRef = useRef<HTMLInputElement>(null);
   const {
@@ -32,9 +33,9 @@ export default function App() {
   const [setOpen, setSetOpen] = useState(false);
 
   useEffect(() => {
-    // 화면을 먼저 띄우고, 저장된 로그인이 있으면 그다음에 이어서 동기화한다
-    void load().then(() => initAccount());
-  }, [load]);
+    // 저장된 로그인부터 확인한다. 있으면 데이터를 읽고 동기화하고, 없으면 로그인 화면 (9.2.1)
+    void initAccount();
+  }, []);
 
   // 알림은 3초 뒤 스스로 사라진다
   useEffect(() => {
@@ -89,6 +90,8 @@ export default function App() {
     [set],
   );
 
+  if (!authChecked) return <p className="empty">불러오는 중…</p>;
+  if (!account) return <LoginScreen />;
   if (!ready) return <p className="empty">불러오는 중…</p>;
 
   return (

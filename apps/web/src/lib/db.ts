@@ -223,6 +223,15 @@ export async function clearDemo(): Promise<DemoIds | null> {
 }
 
 /**
+ * 로그인 상태에서는 예시를 쓰지 않는다 — 보여 있으면 치우고, 아직 안 넣었으면 다시는 안 넣게 적어 둔다.
+ * 로그인 화면이 먼저 나오므로(9.2.1) 예시를 보여 줄 자리가 없다.
+ */
+export async function retireDemo(): Promise<void> {
+  await clearDemo();
+  if (!(await db.meta.get(DEMO_STATE_KEY))) await markDemo({ tasks: [], blocks: [], tags: [] }, 'cleared');
+}
+
+/**
  * 처음 로그인할 때 — 이 기기의 행 전체를 outbox에 다시 적는다. 로그인 전에 쓴 것은 outbox에 일부만 있거나
  * (예시를 지우기 전 것) 아예 없을 수 있다. 예시는 먼저 치운다(clearDemo). 적은 줄 수를 돌려준다.
  */

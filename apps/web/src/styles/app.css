@@ -1073,3 +1073,10 @@ textarea.txt { resize: vertical; }
 .qa-chip span { opacity: 0.6; margin-left: 2px; }
 .qa-hint { margin: -6px 0 var(--sp-4); }
 .qa-row .qa-hint { margin: 0; }
+
+/* ── 9.1 첫 화면 — 로그인 ─────────────────────────────────── */
+.login { min-height: 100vh; display: grid; place-items: center; padding: var(--sp-4); background: var(--bg); }
+.login-card { width: min(360px, 100%); background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--sp-5, 24px); box-shadow: 0 12px 40px rgb(0 0 0 / 0.08); }
+.login-title { margin: 0; font-size: 26px; letter-spacing: -0.3px; }
+.login-sub { margin: 2px 0 var(--sp-4); font-size: var(--fs-sm); color: var(--text-faint); }
+.login-btn { width: 100%; margin-top: var(--sp-3); padding-block: 9px; }

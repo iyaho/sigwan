@@ -3,12 +3,11 @@ import { deleteAccount, pendingCount, signIn, signOut, signUp, sync } from '../l
 import { useStore } from '../store';
 
 /**
- * 9.1 계정 — 사이드바 맨 아래. 게스트면 「로그인 · 가입」, 로그인했으면 아이디와 동기화 상태.
+ * 9.1 계정 — 사이드바 맨 아래. 아이디와 동기화 상태, 로그아웃·계정 삭제.
  */
 export function AccountFoot() {
   const account = useStore((s) => s.account);
   const st = useStore((s) => s.syncStatus);
-  const [open, setOpen] = useState(false);
   const [delOpen, setDelOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -26,17 +25,7 @@ export function AccountFoot() {
     }
   }
 
-  if (!account) {
-    return (
-      <div className="acct">
-        <span className="acct-sub">게스트 — 이 기기에만 저장된다</span>
-        <button type="button" className="primary-btn primary-btn-sm" onClick={() => setOpen(true)}>
-          로그인 · 가입
-        </button>
-        <AuthDialog open={open} onClose={() => setOpen(false)} />
-      </div>
-    );
-  }
+  if (!account) return null;
 
   const label =
     st.state === 'syncing'
@@ -129,21 +118,17 @@ function DeleteDialog({ open, onClose, username }: { open: boolean; onClose: () 
   );
 }
 
-function AuthDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
+/**
+ * 9.1 첫 화면 — 로그인하기 전에는 일정 화면을 보여 주지 않는다 (개인용, 9.2.1).
+ * 한 번 로그인한 기기는 다시 묻지 않는다. 인터넷이 없어도 열린다.
+ */
+export function LoginScreen() {
   const [mode, setMode] = useState<'in' | 'up'>('in');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [password2, setPassword2] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) d.showModal();
-    if (!open && d.open) d.close();
-  }, [open]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -156,91 +141,76 @@ function AuthDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
     try {
       if (mode === 'up') await signUp(username, password);
       else await signIn(username, password);
-      setPassword('');
-      setPassword2('');
-      onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
-    } finally {
       setBusy(false);
     }
   }
 
   return (
-    <dialog ref={ref} className="add-dialog acct-dialog" onClose={onClose} onCancel={onClose}>
-      <form onSubmit={submit}>
-        <header className="add-head">
-          <strong>{mode === 'up' ? '가입' : '로그인'}</strong>
-          <button type="button" className="ghost-btn" onClick={onClose}>
-            닫기 (Esc)
-          </button>
-        </header>
-        <div className="add-body">
-          <div className="chips" style={{ marginBottom: 'var(--sp-4)' }}>
-            <button type="button" className="chip" aria-pressed={mode === 'in'} onClick={() => setMode('in')}>
-              로그인
-            </button>
-            <button type="button" className="chip" aria-pressed={mode === 'up'} onClick={() => setMode('up')}>
-              처음이면 가입
-            </button>
-          </div>
+    <main className="login">
+      <form className="login-card" onSubmit={submit}>
+        <h1 className="login-title">시관</h1>
+        <p className="login-sub">할 일과 시간을 한 화면에</p>
 
+        <div className="chips" style={{ marginBottom: 'var(--sp-4)' }}>
+          <button type="button" className="chip" aria-pressed={mode === 'in'} onClick={() => setMode('in')}>
+            로그인
+          </button>
+          <button type="button" className="chip" aria-pressed={mode === 'up'} onClick={() => setMode('up')}>
+            처음이면 가입
+          </button>
+        </div>
+
+        <label className="fld">
+          <span className="fld-label">아이디</span>
+          <input
+            className="txt"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            placeholder="영문·숫자·_ 4~20자"
+          />
+        </label>
+        <label className="fld">
+          <span className="fld-label">비밀번호</span>
+          <input
+            className="txt"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete={mode === 'up' ? 'new-password' : 'current-password'}
+            placeholder="8자 이상"
+          />
+        </label>
+        {mode === 'up' && (
           <label className="fld">
-            <span className="fld-label">아이디</span>
-            <input
-              className="txt"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-              placeholder="영문·숫자·_ 4~20자"
-            />
-          </label>
-          <label className="fld">
-            <span className="fld-label">비밀번호</span>
+            <span className="fld-label">비밀번호 확인</span>
             <input
               className="txt"
               type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={mode === 'up' ? 'new-password' : 'current-password'}
-              placeholder="8자 이상"
+              value={password2}
+              onChange={(e) => setPassword2(e.target.value)}
+              autoComplete="new-password"
             />
           </label>
-          {mode === 'up' && (
-            <label className="fld">
-              <span className="fld-label">비밀번호 확인</span>
-              <input
-                className="txt"
-                type="password"
-                value={password2}
-                onChange={(e) => setPassword2(e.target.value)}
-                autoComplete="new-password"
-              />
-            </label>
-          )}
-
-          {mode === 'up' ? (
-            <p className="hint">
-              이메일·이름은 받지 않는다. 그래서 <b>비밀번호를 잊으면 찾을 수 없다.</b>
-              <br />이 기기에 쓴 할 일은 계정으로 옮겨진다 — 예시 데이터는 빼고.
-            </p>
-          ) : (
-            <p className="hint">로그인하면 이 기기에 쓴 할 일이 계정의 할 일과 합쳐진다 — 예시 데이터는 빼고.</p>
-          )}
-          {error && (
-            <p className="acct-err" role="alert">
-              {error}
-            </p>
-          )}
-        </div>
-        <footer className="add-foot">
-          <button type="submit" className="primary-btn" disabled={busy}>
-            {busy ? '잠깐…' : mode === 'up' ? '가입하고 시작' : '로그인'}
-          </button>
-        </footer>
+        )}
+        {mode === 'up' && (
+          <p className="hint">
+            이메일·이름은 받지 않는다. 그래서 <b>비밀번호를 잊으면 찾을 수 없다.</b>
+          </p>
+        )}
+        {error && (
+          <p className="acct-err" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" className="primary-btn login-btn" disabled={busy || !username || !password}>
+          {busy ? '잠깐…' : mode === 'up' ? '가입하고 시작' : '로그인'}
+        </button>
       </form>
-    </dialog>
+    </main>
   );
 }
