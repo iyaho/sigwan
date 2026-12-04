@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { pendingCount, signIn, signOut, signUp, sync } from '../lib/account';
+import { deleteAccount, pendingCount, signIn, signOut, signUp, sync } from '../lib/account';
 import { useStore } from '../store';
 
 /**
@@ -9,6 +9,7 @@ export function AccountFoot() {
   const account = useStore((s) => s.account);
   const st = useStore((s) => s.syncStatus);
   const [open, setOpen] = useState(false);
+  const [delOpen, setDelOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function logout() {
@@ -54,7 +55,77 @@ export function AccountFoot() {
       <button type="button" className="ghost-btn" onClick={() => void logout()} disabled={busy}>
         로그아웃
       </button>
+      <button type="button" className="acct-del" onClick={() => setDelOpen(true)}>
+        계정 삭제
+      </button>
+      <DeleteDialog open={delOpen} onClose={() => setDelOpen(false)} username={account.username} />
     </div>
+  );
+}
+
+/** 9.4 — 비밀번호를 다시 넣어야 지워진다. 되돌릴 수 없다는 것을 버튼 앞에서 말한다 */
+function DeleteDialog({ open, onClose, username }: { open: boolean; onClose: () => void; username: string }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      await deleteAccount(password);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <dialog ref={ref} className="add-dialog acct-dialog" onClose={onClose} onCancel={onClose}>
+      <form onSubmit={submit}>
+        <header className="add-head">
+          <strong>계정 삭제</strong>
+          <button type="button" className="ghost-btn" onClick={onClose}>
+            닫기 (Esc)
+          </button>
+        </header>
+        <div className="add-body">
+          <p className="hint" style={{ fontSize: 'var(--fs-sm)', color: 'var(--text)' }}>
+            <b>@{username}</b> 계정과 서버의 할 일·일정·시간표·설정이 <b>바로, 전부</b> 지워진다. 되돌릴 수 없다.
+            <br />이 기기의 데이터도 지워지고 처음 화면으로 돌아간다. 다른 기기는 한 시간 안에 로그아웃되고, 그 기기에 있던 것은 게스트 데이터로 남는다.
+          </p>
+          <label className="fld" style={{ marginTop: 'var(--sp-4)' }}>
+            <span className="fld-label">확인을 위해 비밀번호</span>
+            <input
+              className="txt"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+            />
+          </label>
+          {error && (
+            <p className="acct-err" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
+        <footer className="add-foot">
+          <button type="submit" className="primary-btn acct-danger" disabled={busy || !password}>
+            {busy ? '지우는 중…' : '계정과 데이터 지우기'}
+          </button>
+        </footer>
+      </form>
+    </dialog>
   );
 }
 

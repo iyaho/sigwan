@@ -122,3 +122,22 @@ export async function signOut() {
   await wipeLocal();
   location.reload();
 }
+
+/**
+ * 9.4 계정 삭제 — 비밀번호로 한 번 더 로그인해 본인임을 확인하고, 서버의 모든 데이터(delete_my_account →
+ * CASCADE)와 이 기기의 데이터를 지운다. 되돌릴 수 없다.
+ */
+export async function deleteAccount(password: string) {
+  const username = useStore.getState().account?.username;
+  if (!username) throw new Error('로그인 상태가 아니다');
+  const check = await supabase.auth.signInWithPassword({ email: authEmail(username), password });
+  if (check.error) throw new Error(authErrorMessage(check.error));
+  const { error } = await supabase.rpc('delete_my_account');
+  if (error) throw new Error(`계정을 지우지 못했다: ${error.message}`);
+  sync.stop();
+  // 서버 쪽 사용자는 이미 없다 — 이 기기의 세션만 지운다
+  await supabase.auth.signOut({ scope: 'local' });
+  session = null;
+  await wipeLocal();
+  location.reload();
+}
