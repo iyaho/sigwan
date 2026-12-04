@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { initAccount } from '@/account';
+import { LoginScreen } from '@/components/LoginScreen';
 import { useStore } from '@/store';
 import { useTheme } from '@/theme';
 
@@ -12,11 +13,13 @@ export default function RootLayout() {
   const ready = useStore((s) => s.ready);
   const error = useStore((s) => s.error);
   const load = useStore((s) => s.load);
+  const account = useStore((s) => s.account);
+  const authChecked = useStore((s) => s.authChecked);
 
   useEffect(() => {
-    // 화면을 먼저 띄우고, 저장된 로그인이 있으면 그다음에 이어서 동기화한다
-    void load().then(() => initAccount());
-  }, [load]);
+    // 저장된 로그인부터 확인한다. 있으면 데이터를 읽고 동기화하고, 없으면 로그인 화면 (9.2.1)
+    void initAccount();
+  }, []);
 
   if (error) {
     return (
@@ -39,7 +42,9 @@ export default function RootLayout() {
     );
   }
 
-  if (!ready) {
+  if (authChecked && !account) return <LoginScreen />;
+
+  if (!authChecked || !ready) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: th.bg, gap: 12 }}>
         <ActivityIndicator color={th.accent} />

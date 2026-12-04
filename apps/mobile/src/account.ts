@@ -16,7 +16,7 @@ import { createClient, type Session } from '@supabase/supabase-js';
 import Storage from 'expo-sqlite/kv-store';
 import { AppState } from 'react-native';
 import { onOutboxWrite } from './db/outboxEvents';
-import { getDb, getMeta, resetAll, setMeta } from './db/sqlite';
+import { getDb, getMeta, retireDemo, setMeta, wipeLocal } from './db/sqlite';
 import { enqueueAll, sqliteSyncLocal } from './db/sync';
 import { useStore } from './store';
 
@@ -51,15 +51,34 @@ const ACCOUNT_KEY = 'account_uid';
 
 async function afterSignIn(s: Session) {
   session = s;
-  useStore.setState({ account: { username: String(s.user.user_metadata?.username ?? '') } });
+  await retireDemo();
   if ((await getMeta(ACCOUNT_KEY)) !== s.user.id) {
-    // 9.2.1 — 로그인 전에 쓴 것을 계정에 합친다. 예시는 enqueueAll이 먼저 치운다
+    // 9.2.1 — 로그인 전에 쓴 것을 계정에 합친다
     await enqueueAll();
     await setMeta(ACCOUNT_KEY, s.user.id);
-    await useStore.getState().load();
   }
+  // 로그인 상태를 먼저 알린다. 화면은 데이터를 다 읽을 때까지(ready) 「불러오는 중」을 보여 준다 —
+  // 읽기가 실패해 「다시 시도」를 눌러도 로그인 화면으로 되돌아가지 않게
+  useStore.setState({ account: { username: String(s.user.user_metadata?.username ?? '') }, authChecked: true });
+  await useStore.getState().load();
   sync.start();
   await sync.syncNow();
+}
+
+/**
+ * 저장된 로그인을 storage에서 직접 읽는다 — 네트워크 없이. 토큰이 만료됐어도 이 기기는 로그인한 기기이니
+ * 일정 화면을 연다(7장 오프라인 우선). 연결되면 supabase-js가 토큰을 갱신하고 onAuthStateChange로 새 세션이 온다.
+ * 웹(apps/web/src/lib/account.ts)과 같다 — 웹에서 getSession()이 오프라인 재시도로 몇 초씩 멈추는 것을 봤다
+ */
+async function storedSession(): Promise<Session | null> {
+  try {
+    const ref = new URL(process.env.EXPO_PUBLIC_SUPABASE_URL ?? SUPABASE_URL).hostname.split('.')[0];
+    const raw = await Storage.getItem(`sb-${ref}-auth-token`);
+    const s = raw ? (JSON.parse(raw) as Session) : null;
+    return s?.user?.id ? s : null;
+  } catch {
+    return null;
+  }
 }
 
 let initialized = false;
@@ -72,8 +91,12 @@ export async function initAccount() {
     if (session) sync.schedule();
   });
   supabase.auth.onAuthStateChange((event, s) => {
-    session = s;
-    if (event === 'SIGNED_OUT') useStore.setState({ account: null });
+    // 오프라인에서 갱신에 실패하면 빈 세션이 올 수 있다 — 진짜 로그아웃일 때만 비운다
+    if (s) session = s;
+    else if (event === 'SIGNED_OUT') {
+      session = null;
+      useStore.setState({ account: null });
+    }
   });
   // 앱이 앞으로 나올 때 동기화 + 토큰 자동 갱신. 뒤로 가면 갱신을 멈춘다 (Supabase RN 권장)
   AppState.addEventListener('change', (st) => {
@@ -84,8 +107,14 @@ export async function initAccount() {
       supabase.auth.stopAutoRefresh();
     }
   });
+  const stored = await storedSession();
+  if (stored) {
+    await afterSignIn(stored);
+    return;
+  }
   const { data } = await supabase.auth.getSession();
   if (data.session) await afterSignIn(data.session);
+  else useStore.setState({ authChecked: true }); // 로그인 화면으로
 }
 
 function check(username: string, password: string) {
@@ -128,9 +157,9 @@ export async function signOut() {
   sync.stop();
   await supabase.auth.signOut();
   session = null;
-  await resetAll();
-  useStore.setState({ account: null, syncStatus: { state: 'off', lastAt: null, error: null } });
-  await useStore.getState().load();
+  await wipeLocal();
+  // 로그인 화면으로. 다음 로그인 때 데이터를 새로 읽는다(ready: false)
+  useStore.setState({ account: null, ready: false, syncStatus: { state: 'off', lastAt: null, error: null } });
 }
 
 /**
@@ -147,7 +176,6 @@ export async function deleteAccount(password: string) {
   sync.stop();
   await supabase.auth.signOut({ scope: 'local' });
   session = null;
-  await resetAll();
-  useStore.setState({ account: null, syncStatus: { state: 'off', lastAt: null, error: null } });
-  await useStore.getState().load();
+  await wipeLocal();
+  useStore.setState({ account: null, ready: false, syncStatus: { state: 'off', lastAt: null, error: null } });
 }

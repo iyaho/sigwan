@@ -357,19 +357,34 @@ export async function clearDemo(): Promise<DemoIds | null> {
   });
 }
 
-/** 로그아웃 — 이 기기의 데이터를 전부 지운다. 처음처럼 예시가 다시 보인다 */
-export const wipeLocal = () => resetAll();
+/**
+ * 로그인 상태에서는 예시를 쓰지 않는다 — 보여 있으면 치우고, 아직 안 넣었으면 다시는 안 넣게 적어 둔다.
+ * 로그인 화면이 먼저 나오므로(9.2.1) 예시를 보여 줄 자리가 없다. 웹과 같다
+ */
+export async function retireDemo(): Promise<void> {
+  await clearDemo();
+  if (!(await getMeta(DEMO_STATE_KEY))) await setMeta(DEMO_STATE_KEY, 'cleared');
+}
 
-/** 개발용 — 전부 지우고 다시 심는다 */
-export async function resetAll() {
+/** 로그아웃 — 이 기기의 데이터를 전부 지운다 */
+export async function wipeLocal() {
   const db = await getDb();
-  await serial(() =>
-    db.execAsync(
+  await serial(async () => {
+    await db.execAsync(
       'DELETE FROM task_tags; DELETE FROM blocks; DELETE FROM tasks; DELETE FROM tags;' +
         ' DELETE FROM routine_checks; DELETE FROM routines; DELETE FROM timetables; DELETE FROM settings;' +
         ' DELETE FROM outbox; DELETE FROM meta;',
-    ),
-  );
+    );
+    // 예시를 다시 넣지 않는다 — 로그아웃한 동안 홈 화면 위젯에 예시가 보이면 안 된다
+    await markDemo(db, { tasks: [], blocks: [], tags: [] }, 'cleared');
+  });
+}
+
+/** 개발용 — 전부 지우고 예시를 다시 심는다 */
+export async function resetAll() {
+  await wipeLocal();
+  const db = await getDb();
+  await db.runAsync('DELETE FROM meta WHERE key = ?', DEMO_STATE_KEY);
   await seedIfEmpty(db);
 }
 

@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pendingCount, signOut, sync } from '@/account';
-import { AccountSheet } from '@/components/AccountSheet';
 import { DeleteAccountSheet } from '@/components/DeleteAccountSheet';
 import { TagSheet } from '@/components/TagSheet';
 import { resetAll } from '@/db/sqlite';
@@ -21,7 +20,6 @@ export default function SettingsScreen() {
   const router = useRouter();
   const { tasks, tags, routines, settings, load, account, syncStatus } = useStore();
   const [tagSheet, setTagSheet] = useState(false);
-  const [accountSheet, setAccountSheet] = useState(false);
   const [deleteSheet, setDeleteSheet] = useState(false);
 
   const syncLabel =
@@ -80,19 +78,11 @@ export default function SettingsScreen() {
         />
 
         <Text style={[styles.section, { color: th.textFaint }]}>계정</Text>
-        {account ? (
-          <>
-            <InfoRow label={`@${account.username}`} value={syncLabel} />
-            <Link label="지금 동기화" onPress={() => void sync.syncNow()} />
-            <Link label="로그아웃" value="이 기기의 데이터를 지운다" onPress={() => void logout()} />
-            <Link label="계정 삭제" value="되돌릴 수 없다" onPress={() => setDeleteSheet(true)} />
-          </>
-        ) : (
-          <>
-            <InfoRow label="게스트" value="이 기기에만 저장된다" />
-            <Link label="로그인 · 가입" value="PC와 같은 데이터 보기" onPress={() => setAccountSheet(true)} />
-          </>
-        )}
+        {/* 로그인 화면을 지나야 여기 온다(_layout) — 게스트 상태는 없다 */}
+        <InfoRow label={`@${account?.username ?? ''}`} value={syncLabel} />
+        <Link label="지금 동기화" onPress={() => void sync.syncNow()} />
+        <Link label="로그아웃" value="이 기기의 데이터를 지운다" onPress={() => void logout()} />
+        <Link label="계정 삭제" value="되돌릴 수 없다" onPress={() => setDeleteSheet(true)} />
 
         <Text style={[styles.section, { color: th.textFaint }]}>정렬</Text>
         <InfoRow
@@ -103,7 +93,7 @@ export default function SettingsScreen() {
 
         <Text style={[styles.section, { color: th.textFaint }]}>데이터</Text>
         <InfoRow label="할 일" value={`${tasks.filter((t) => !t.deleted_at).length}개 · 로컬 SQLite`} />
-        <InfoRow label="동기화" value={account ? syncLabel : '로그인하면 켜진다'} />
+        <InfoRow label="동기화" value={syncLabel} />
 
         {__DEV__ && (
           <Pressable onPress={() => resetAll().then(() => load())} style={[styles.devBtn, { borderColor: th.border }]}>
@@ -113,7 +103,6 @@ export default function SettingsScreen() {
       </ScrollView>
 
       <TagSheet open={tagSheet} onClose={() => setTagSheet(false)} />
-      <AccountSheet open={accountSheet} onClose={() => setAccountSheet(false)} />
       <DeleteAccountSheet open={deleteSheet} onClose={() => setDeleteSheet(false)} />
     </View>
   );

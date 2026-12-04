@@ -12,7 +12,7 @@ import {
 } from '@sigwan/core';
 import { createClient, type Session } from '@supabase/supabase-js';
 import { useStore } from '../store';
-import { db, enqueueAll, wipeLocal } from './db';
+import { db, enqueueAll, retireDemo, wipeLocal } from './db';
 import { dexieSyncLocal } from './sync';
 
 /**
@@ -44,16 +44,35 @@ const ACCOUNT_KEY = 'account_uid';
 
 async function afterSignIn(s: Session) {
   session = s;
-  useStore.setState({ account: { username: String(s.user.user_metadata?.username ?? '') } });
+  await retireDemo();
   const prev = await db.meta.get(ACCOUNT_KEY);
   if (prev?.value !== s.user.id) {
-    // 9.2.1 — 로그인 전에 쓴 것을 계정에 합친다. 예시는 enqueueAll이 먼저 치운다
+    // 9.2.1 — 로그인 전에 쓴 것을 계정에 합친다
     await enqueueAll();
     await db.meta.put({ key: ACCOUNT_KEY, value: s.user.id });
-    await useStore.getState().load();
   }
+  // 로그인 상태를 먼저 알린다. 화면은 데이터를 다 읽을 때까지(ready) 「불러오는 중」을 보여 준다 —
+  // 읽기가 실패해 「다시 시도」를 눌러도 로그인 화면으로 되돌아가지 않게
+  useStore.setState({ account: { username: String(s.user.user_metadata?.username ?? '') }, authChecked: true });
+  await useStore.getState().load();
   sync.start();
   await sync.syncNow();
+}
+
+/**
+ * 저장된 로그인을 storage에서 직접 읽는다 — 네트워크 없이. 토큰이 만료됐어도 이 기기는 로그인한 기기이니
+ * 일정 화면을 연다(7장 오프라인 우선). 연결되면 supabase-js가 토큰을 갱신하고 onAuthStateChange로 새 세션이 온다.
+ * 그 사이 동기화는 실패해 「오프라인」으로 보이고, outbox는 남아 있다가 다음 바퀴에 올라간다.
+ */
+function storedSession(): Session | null {
+  try {
+    const ref = new URL(import.meta.env.VITE_SUPABASE_URL ?? SUPABASE_URL).hostname.split('.')[0];
+    const raw = localStorage.getItem(`sb-${ref}-auth-token`);
+    const s = raw ? (JSON.parse(raw) as Session) : null;
+    return s?.user?.id ? s : null;
+  } catch {
+    return null;
+  }
 }
 
 let initialized = false;
@@ -63,12 +82,12 @@ export async function initAccount() {
   // 개발 모드의 StrictMode가 effect를 두 번 돌린다 — 리스너가 두 벌 붙지 않게
   if (initialized) return;
   initialized = true;
-  const { data } = await supabase.auth.getSession();
-  if (data.session) await afterSignIn(data.session);
   supabase.auth.onAuthStateChange((event, s) => {
-    // 토큰이 갱신될 때마다 온다. 세션만 바꿔 끼운다 — 로그인·로그아웃 처리는 아래 함수들이 한다
-    session = s;
-    // 갱신이 끝내 실패하면(계정이 지워졌다 등) 여기로 온다. 데이터는 그대로 두고 게스트로 보인다
+    // 토큰이 갱신될 때마다 온다. 세션만 바꿔 끼운다 — 로그인·로그아웃 처리는 아래 함수들이 한다.
+    // 오프라인에서 갱신에 실패하면 빈 세션이 올 수 있다 — 진짜 로그아웃일 때만 비운다
+    if (s) session = s;
+    else if (event === 'SIGNED_OUT') session = null;
+    // 갱신이 끝내 실패하면(다른 기기에서 계정을 지웠다 등) 여기로 온다 — 로그인 화면으로 돌아간다
     if (event === 'SIGNED_OUT') useStore.setState({ account: null });
   });
 
@@ -78,6 +97,18 @@ export async function initAccount() {
   });
   window.addEventListener('focus', () => void sync.syncNow());
   window.addEventListener('online', () => void sync.syncNow());
+
+  // 이 기기에 저장된 로그인이 있으면 기다리지 않고 바로 연다. getSession()은 토큰이 만료됐으면 갱신부터 하는데,
+  // 오프라인이면 재시도하느라 몇 초씩 걸린다 — 그동안 「불러오는 중」에 멈춰 있게 된다(실제로 봤다).
+  // 갱신은 supabase-js가 뒤에서 하고, 새 세션은 onAuthStateChange로 온다
+  const stored = storedSession();
+  if (stored) {
+    await afterSignIn(stored);
+    return;
+  }
+  const { data } = await supabase.auth.getSession();
+  if (data.session) await afterSignIn(data.session);
+  else useStore.setState({ authChecked: true }); // 로그인 화면으로
 }
 
 function check(username: string, password: string) {

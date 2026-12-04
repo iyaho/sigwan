@@ -42,8 +42,10 @@ export type AutoRange = 'today' | 'week';
 
 interface State {
   ready: boolean;
-  /** 9.1 로그인한 아이디. 없으면 게스트 — 이 기기에만 저장한다 */
+  /** 9.1 로그인한 아이디. 없으면 로그인 화면이 나온다 */
   account: { username: string } | null;
+  /** 저장된 로그인을 확인했는가 — 확인 전에는 로그인 화면도 일정 화면도 띄우지 않는다 */
+  authChecked: boolean;
   /** 7장 동기화 상태 — 설정 탭에 보인다 */
   syncStatus: SyncStatus;
   /**
@@ -175,6 +177,7 @@ export const useStore = create<State>((set, get) => ({
   ready: false,
   error: null,
   account: null,
+  authChecked: false,
   syncStatus: { state: 'off', lastAt: null, error: null },
   tasks: [],
   blocks: [],
