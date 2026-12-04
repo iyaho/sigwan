@@ -1,5 +1,5 @@
-import { GRADE_COLOR, priorityScore, sortByPriority } from './score';
-import type { Task } from './types';
+import { GRADE_COLOR, GRADE_LABEL, priorityScore, sortByPriority } from './score';
+import type { Block, Task } from './types';
 import { filterByView, isInToday, localDate, viewProgress } from './views';
 
 /**
@@ -84,4 +84,90 @@ export function todayWidgetData(
     })),
     more: open.length - shownOpen.length,
   };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 「다음 일정」 위젯 (4×2) — 지금부터 6시간 안의 블록. 앱 「지금부터 6시간」 스트립과 같은 함수를 쓴다
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const UPNEXT_WINDOW_H = 6;
+
+/** 지금 ~ hours 뒤에 걸치는 블록, 시작 순. 이미 시작했지만 안 끝난 것도 들어간다 */
+export function upNextBlocks(blocks: Block[], now = new Date(), hours = UPNEXT_WINDOW_H): Block[] {
+  const from = now.getTime();
+  const to = from + hours * 3600_000;
+  return blocks
+    .filter((b) => !b.deleted_at && Date.parse(b.end_at) > from && Date.parse(b.start_at) < to)
+    .sort((a, b) => a.start_at.localeCompare(b.start_at));
+}
+
+export interface UpNextItem {
+  id: string;
+  /** 할 일에 딸린 블록이면 그 id. 없으면 순수 일정(수업·약속) */
+  taskId: string | null;
+  title: string;
+  /** '14:00' — 진행 중이면 '진행 중' */
+  when: string;
+  /** '1시간' · '30분' · '1.5시간' */
+  dur: string;
+  running: boolean;
+  /** 할 일의 등급색. 순수 일정은 null */
+  color: string | null;
+}
+
+const durLabel = (ms: number) => {
+  const m = Math.round(ms / 60_000);
+  return m >= 60 ? `${(m / 60).toFixed(m % 60 ? 1 : 0)}시간` : `${m}분`;
+};
+
+export function upNextWidgetData(blocks: Block[], tasks: Task[], now = new Date()): UpNextItem[] {
+  const byId = new Map(tasks.map((t) => [t.id, t]));
+  return upNextBlocks(blocks, now).map((b) => {
+    const task = b.task_id ? byId.get(b.task_id) : undefined;
+    const running = Date.parse(b.start_at) <= now.getTime();
+    return {
+      id: b.id,
+      taskId: task ? task.id : null,
+      title: task?.title ?? b.title ?? '',
+      when: running ? '진행 중' : hhmm(new Date(b.start_at)),
+      dur: durLabel(Date.parse(b.end_at) - Date.parse(b.start_at)),
+      running,
+      color: task ? GRADE_COLOR[priorityScore(task, now).grade] : null,
+    };
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 「급한 3개」 위젯 (2×2) — 점수 상위 3개 + 등급색. 앱 「전체(급한 순)」의 맨 위 세 줄과 같다
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface UrgentItem {
+  id: string;
+  title: string;
+  grade: string;
+  color: string;
+  /** '지남' · '오늘 14:00' · '내일' · '12/9' · '' */
+  due: string;
+}
+
+function dueShort(t: Task, now: Date): string {
+  if (t.due_at) {
+    const d = new Date(t.due_at);
+    if (d.getTime() < now.getTime()) return '지남';
+    if (localDate(d) === localDate(now)) return `오늘 ${hhmm(d)}`;
+    if (localDate(d) === localDate(new Date(now.getTime() + 864e5))) return '내일';
+    return `${d.getMonth() + 1}/${d.getDate()}`;
+  }
+  return t.day_of === localDate(now) ? '오늘' : '';
+}
+
+export function urgentWidgetData(tasks: Task[], now = new Date(), n = 3): UrgentItem[] {
+  // 인박스(someday)는 날짜가 없어 정렬에서 빠진다 (4장)
+  const open = filterByView(tasks, 'all', now).filter((t) => t.kind !== 'someday');
+  return sortByPriority(open, now)
+    .slice(0, n)
+    .map((t) => {
+      const g = priorityScore(t, now).grade;
+      return { id: t.id, title: t.title, grade: GRADE_LABEL[g], color: GRADE_COLOR[g], due: dueShort(t, now) };
+    });
 }

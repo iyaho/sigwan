@@ -1,4 +1,4 @@
-import { GRADE_COLOR, priorityScore } from '@sigwan/core';
+import { GRADE_COLOR, priorityScore, UPNEXT_WINDOW_H, upNextBlocks } from '@sigwan/core';
 import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useStore } from '../store';
@@ -11,20 +11,15 @@ import { radius, sp, useTheme } from '../theme';
  * 그래서 지금~6시간을 가로 스트립으로 편다 — 명세 3.5의 '다음 일정' 위젯과 같은 범위라
  * M4에서 이 코드가 위젯 레이아웃의 초안이 된다.
  */
-const WINDOW_H = 6;
+const WINDOW_H = UPNEXT_WINDOW_H;
 
 export function UpNext({ onOpenTimeline }: { onOpenTimeline: () => void }) {
   const th = useTheme();
   const { blocks, tasks, select } = useStore();
   const now = new Date();
 
-  const items = useMemo(() => {
-    const from = now.getTime();
-    const to = from + WINDOW_H * 3600_000;
-    return blocks
-      .filter((b) => !b.deleted_at && Date.parse(b.end_at) > from && Date.parse(b.start_at) < to)
-      .sort((a, b) => a.start_at.localeCompare(b.start_at));
-  }, [blocks, now]);
+  // 「다음 일정」 위젯과 같은 함수 — 둘이 다른 블록을 보여 주면 안 된다 (3.5)
+  const items = useMemo(() => upNextBlocks(blocks, now, WINDOW_H), [blocks, now]);
 
   const taskById = useMemo(() => new Map(tasks.map((t) => [t.id, t])), [tasks]);
 
