@@ -30,11 +30,11 @@ export function DeleteAccountSheet({ open, onClose }: { open: boolean; onClose: 
   return (
     <Sheet open={open} onClose={onClose} title="계정 삭제">
       <Text style={{ color: th.text, fontSize: 14, lineHeight: 20 }}>
-        @{username} 계정과 서버의 할 일·일정·시간표·설정이 바로, 전부 지워진다. 되돌릴 수 없다.{'\n'}
-        이 폰의 데이터도 지워지고 처음 화면으로 돌아간다. 다른 기기는 한 시간 안에 로그아웃되고, 그 기기에 있던 것은
-        게스트 데이터로 남는다.
+        @{username} 계정과 서버에 저장된 할 일·일정·시간표·설정이 즉시 모두 삭제돼요. 되돌릴 수 없어요.{'\n'}
+        이 폰의 데이터도 지워지고 첫 화면으로 돌아가요. 다른 기기는 1시간 안에 로그아웃되고, 그 기기에 있던
+        데이터는 게스트 데이터로 남아요.
       </Text>
-      <Field label="확인을 위해 비밀번호">
+      <Field label="확인을 위해 비밀번호를 입력해 주세요">
         <TextInput
           value={password}
           onChangeText={setPassword}
@@ -51,7 +51,7 @@ export function DeleteAccountSheet({ open, onClose }: { open: boolean; onClose: 
           style={[styles.submit, { backgroundColor: busy || !password ? th.borderStrong : '#e5484d' }]}
         >
           <Text style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>
-            {busy ? '지우는 중…' : '계정과 데이터 지우기'}
+            {busy ? '지우는 중…' : '계정과 데이터 삭제'}
           </Text>
         </Pressable>
       </View>

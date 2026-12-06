@@ -72,7 +72,7 @@ export function AutoSchedule() {
         <span className="count">
           {proposals.length}개 · {hours(totalMin)}
         </span>
-        <button type="button" className="icon-btn" onClick={clearProposals} title="제안을 버린다">
+        <button type="button" className="icon-btn" onClick={clearProposals} title="제안 모두 버리기">
           ✕
         </button>
       </header>
@@ -95,7 +95,7 @@ export function AutoSchedule() {
                   {p.title}
                 </button>
                 <span className="count">{hours(p.minutes)}</span>
-                <button type="button" className="icon-btn" onClick={() => dropProposal(p.key)} title="이 제안만 뺀다">
+                <button type="button" className="icon-btn" onClick={() => dropProposal(p.key)} title="이 제안만 빼기">
                   ✕
                 </button>
               </div>
@@ -105,33 +105,33 @@ export function AutoSchedule() {
 
         {!proposals.length && (
           <p className="hint">
-            {autoRange === 'today' ? '오늘 남은 시간에는 넣을 자리가 없다.' : '넣을 제안이 없다.'}
+            {autoRange === 'today' ? '오늘 남은 시간에는 넣을 자리가 없어요.' : '배치할 할 일이 없어요.'}
           </p>
         )}
 
         {unplaced.length > 0 && (
           <div className="auto-unplaced">
             <span className="auto-unplaced-head">
-              {autoRange === 'today' ? '오늘 안 들어가는 것' : '이번 주에 안 들어가는 것'} {unplaced.length}개
+              {autoRange === 'today' ? '오늘 못 넣은 할 일' : '7일 안에 못 넣은 할 일'} {unplaced.length}개
             </span>
             {unplaced.map((u) => (
               <div key={u.taskId} className="auto-row">
                 <button type="button" className="auto-title" onClick={() => revealTask(u.taskId)}>
                   {u.title}
                 </button>
-                <span className="count">{hours(u.shortfallMin)} 모자람</span>
+                <span className="count">{hours(u.shortfallMin)} 부족</span>
                 <span className="auto-reason">{u.reason}</span>
               </div>
             ))}
             <p className="hint">
-              마감을 미루거나, 예상 시간을 줄이거나, 다른 일을 빼야 한다. 늘릴 수 있는 건 시간이 아니다.
+              마감을 미루거나, 예상 시간을 줄이거나, 다른 일을 빼야 해요. 시간은 늘릴 수 없으니까요.
             </p>
           </div>
         )}
       </div>
 
       <footer className="auto-foot">
-        <span className="hint">타임라인의 점선 막대를 끌어 옮길 수 있다</span>
+        <span className="hint">타임라인의 점선 막대를 끌어서 옮길 수 있어요</span>
         <button type="button" className="ghost-btn" onClick={clearProposals}>
           취소
         </button>

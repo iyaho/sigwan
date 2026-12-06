@@ -17,8 +17,8 @@ export function AccountFoot() {
       await sync.syncNow(); // 남은 변경을 한 번 올려 본다
       const n = await pendingCount();
       const msg =
-        '로그아웃하면 이 기기의 데이터를 지운다. 계정(서버)에는 그대로 남아 다시 로그인하면 돌아온다.' +
-        (n ? `\n\n⚠ 아직 서버에 못 올린 변경 ${n}개는 사라진다 — 인터넷 연결을 확인하고 다시 시도하는 게 낫다.` : '');
+        '로그아웃하면 이 기기에 저장된 데이터가 지워져요. 계정(서버)에는 그대로 남아 있어서 다시 로그인하면 돌아와요.' +
+        (n ? `\n\n⚠ 아직 서버에 올리지 못한 변경 ${n}개는 사라져요. 인터넷 연결을 확인한 뒤 다시 시도하는 게 좋아요.` : '');
       if (window.confirm(msg)) await signOut();
     } finally {
       setBusy(false);
@@ -31,7 +31,7 @@ export function AccountFoot() {
     st.state === 'syncing'
       ? '동기화 중…'
       : st.state === 'error'
-        ? '오프라인 — 연결되면 올린다'
+        ? '오프라인 — 연결되면 동기화해요'
         : st.lastAt
           ? `동기화됨 ${new Date(st.lastAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}`
           : '';
@@ -89,11 +89,11 @@ function DeleteDialog({ open, onClose, username }: { open: boolean; onClose: () 
         </header>
         <div className="add-body">
           <p className="hint" style={{ fontSize: 'var(--fs-sm)', color: 'var(--text)' }}>
-            <b>@{username}</b> 계정과 서버의 할 일·일정·시간표·설정이 <b>바로, 전부</b> 지워진다. 되돌릴 수 없다.
-            <br />이 기기의 데이터도 지워지고 처음 화면으로 돌아간다. 다른 기기는 한 시간 안에 로그아웃되고, 그 기기에 있던 것은 게스트 데이터로 남는다.
+            <b>@{username}</b> 계정과 서버에 저장된 할 일·일정·시간표·설정이 <b>즉시 모두</b> 삭제돼요. 되돌릴 수 없어요.
+            <br />이 기기의 데이터도 지워지고 첫 화면으로 돌아가요. 다른 기기는 1시간 안에 로그아웃되고, 그 기기에 있던 데이터는 게스트 데이터로 남아요.
           </p>
           <label className="fld" style={{ marginTop: 'var(--sp-4)' }}>
-            <span className="fld-label">확인을 위해 비밀번호</span>
+            <span className="fld-label">확인을 위해 비밀번호를 입력해 주세요</span>
             <input
               className="txt"
               type="password"
@@ -110,7 +110,7 @@ function DeleteDialog({ open, onClose, username }: { open: boolean; onClose: () 
         </div>
         <footer className="add-foot">
           <button type="submit" className="primary-btn acct-danger" disabled={busy || !password}>
-            {busy ? '지우는 중…' : '계정과 데이터 지우기'}
+            {busy ? '지우는 중…' : '계정과 데이터 삭제'}
           </button>
         </footer>
       </form>
@@ -134,7 +134,7 @@ export function LoginScreen() {
     e.preventDefault();
     setError(null);
     if (mode === 'up' && password !== password2) {
-      setError('비밀번호 두 칸이 다르다');
+      setError('비밀번호가 서로 달라요');
       return;
     }
     setBusy(true);
@@ -158,7 +158,7 @@ export function LoginScreen() {
             로그인
           </button>
           <button type="button" className="chip" aria-pressed={mode === 'up'} onClick={() => setMode('up')}>
-            처음이면 가입
+            회원가입
           </button>
         </div>
 
@@ -199,7 +199,7 @@ export function LoginScreen() {
         )}
         {mode === 'up' && (
           <p className="hint">
-            이메일·이름은 받지 않는다. 그래서 <b>비밀번호를 잊으면 찾을 수 없다.</b>
+            이메일이나 이름은 받지 않아요. 그래서 <b>비밀번호를 잊어버리면 찾을 방법이 없어요.</b>
           </p>
         )}
         {error && (
@@ -208,7 +208,7 @@ export function LoginScreen() {
           </p>
         )}
         <button type="submit" className="primary-btn login-btn" disabled={busy || !username || !password}>
-          {busy ? '잠깐…' : mode === 'up' ? '가입하고 시작' : '로그인'}
+          {busy ? '잠시만요…' : mode === 'up' ? '가입하고 시작하기' : '로그인'}
         </button>
       </form>
     </main>

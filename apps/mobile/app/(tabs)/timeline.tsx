@@ -115,7 +115,7 @@ export default function TimelineScreen() {
           <Text style={{ color: th.textFaint, fontSize: 11, lineHeight: 15, marginTop: 2 }} numberOfLines={1}>
             {mode === 'week'
               ? `이번 주 마감 ${prog.total}개${pct !== null ? ` · ${pct}% 완료` : ''}`
-              : `블록 ${dayBlocks.length}개 · ${Math.round((planned / 60) * 10) / 10}시간 잡힘${pct !== null ? ` · 마감 ${pct}%` : ''}`}
+              : `블록 ${dayBlocks.length}개 · ${Math.round((planned / 60) * 10) / 10}시간 잡힘${pct !== null ? ` · 마감 ${pct}% 완료` : ''}`}
             {fixed.total > 0 ? `  ·  고정 ${fixed.done}/${fixed.total}` : ''}
           </Text>
         </View>
@@ -171,7 +171,7 @@ export default function TimelineScreen() {
           </ScrollView>
 
           <Text style={[styles.hint, { color: th.textFaint, bottom: insets.bottom + 8 }]}>
-            빈 곳을 길게 누르면 그 시각에 할 일을 잡는다 · 블록은 길게 눌러 끌면 이동
+            빈 곳을 길게 누르면 그 시각에 할 일을 넣어요 · 블록은 길게 눌러 끌면 옮길 수 있어요
           </Text>
         </>
       )}

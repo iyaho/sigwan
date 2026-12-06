@@ -19,14 +19,14 @@ export const normalizeUsername = (s: string) => s.trim().toLowerCase();
 
 export function usernameError(s: string): string | null {
   const u = normalizeUsername(s);
-  if (u.length < 4 || u.length > 20) return '아이디는 4~20자';
-  if (!/^[a-z0-9_]+$/.test(u)) return '아이디는 영문·숫자·_만';
+  if (u.length < 4 || u.length > 20) return '아이디는 4~20자로 입력해 주세요';
+  if (!/^[a-z0-9_]+$/.test(u)) return '아이디는 영문·숫자·_만 쓸 수 있어요';
   return null;
 }
 
 export function passwordError(p: string): string | null {
-  if (p.length < 8) return '비밀번호는 8자 이상';
-  if (p.length > 72) return '비밀번호는 72자 이하'; // bcrypt가 그 뒤를 버린다
+  if (p.length < 8) return '비밀번호는 8자 이상이어야 해요';
+  if (p.length > 72) return '비밀번호는 72자 이하여야 해요'; // bcrypt가 그 뒤를 버린다
   return null;
 }
 
@@ -34,17 +34,17 @@ export function passwordError(p: string): string | null {
 export function authErrorMessage(e: { code?: string; message?: string; status?: number }): string {
   switch (e.code) {
     case 'user_already_exists':
-      return '이미 있는 아이디다';
+      return '이미 사용 중인 아이디예요';
     case 'invalid_credentials':
-      return '아이디 또는 비밀번호가 틀렸다';
+      return '아이디 또는 비밀번호가 틀렸어요';
     case 'weak_password':
-      return '비밀번호가 너무 약하다';
+      return '비밀번호가 너무 약해요';
     case 'over_request_rate_limit':
     case 'over_email_send_rate_limit':
-      return '시도가 너무 잦다. 잠시 뒤에 다시';
+      return '시도가 너무 많아요. 잠시 뒤에 다시 해 주세요';
     case 'signup_disabled':
-      return '지금은 가입을 받지 않는다';
+      return '지금은 가입을 받지 않아요';
   }
-  if (!e.status || e.message?.includes('fetch')) return '서버에 닿지 않는다. 인터넷 연결을 확인';
-  return e.message ?? '알 수 없는 오류';
+  if (!e.status || e.message?.includes('fetch')) return '서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요';
+  return e.message ?? '알 수 없는 오류가 발생했어요';
 }

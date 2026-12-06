@@ -197,28 +197,28 @@ export function AddTask({ open, onClose }: { open: boolean; onClose: () => void 
                 setTitle(e.target.value);
                 if (ignored.size) setIgnored(new Set());
               }}
-              placeholder="무엇을 해야 하나"
+              placeholder="무엇을 해야 하나요?"
               maxLength={200}
             />
           </label>
           {quick ? (
             <div className="qa-row">
-              <span className="sub-label">읽은 것</span>
+              <span className="sub-label">인식한 항목</span>
               {parsed.tokens.map((t) => (
                 <button
                   key={t.start}
                   type="button"
                   className="chip qa-chip"
-                  title={`「${t.text}」 — 누르면 읽지 않고 제목에 둔다`}
+                  title={`「${t.text}」 — 누르면 인식을 취소하고 제목에 남겨요`}
                   onClick={() => setIgnored((s) => new Set(s).add(t.start))}
                 >
                   {t.label} <span aria-hidden>×</span>
                 </button>
               ))}
-              <span className="hint qa-hint">아래 칸보다 우선한다</span>
+              <span className="hint qa-hint">아래 입력값보다 우선해요</span>
             </div>
           ) : (
-            <p className="hint qa-hint">한 줄로도 된다 — 내일 3시 보고서 2h #학교 !5 · @14:00이면 바로 블록</p>
+            <p className="hint qa-hint">한 줄로도 입력할 수 있어요. 예: 내일 3시 보고서 2h #학교 !5 · @14:00을 붙이면 바로 시간을 잡아요</p>
           )}
 
           <div className="fld">
@@ -267,14 +267,14 @@ export function AddTask({ open, onClose }: { open: boolean; onClose: () => void 
                   onChange={(e) => setTimeStr(e.target.value)}
                 />
                 <span className="hint">
-                  비우면 그날 하루 할 일, 넣으면 기한 투두가 된다
+                  비우면 그날 안에 할 일, 정하면 그 시각까지 할 일이 돼요
                 </span>
               </div>
             )}
           </div>
 
           <div className="fld">
-            <span className="fld-label">얼마나 걸릴까</span>
+            <span className="fld-label">예상 소요 시간</span>
             <div className="chips">
               {EST_CHIPS.map(([label, v]) => (
                 <button
@@ -374,7 +374,7 @@ export function AddTask({ open, onClose }: { open: boolean; onClose: () => void 
                 checked={scheduleNow}
                 onChange={(e) => setScheduleNow(e.target.checked)}
               />
-              <span>지금 블록 잡기 — 현재 시각부터 {fmtEst(eff.estMin)}짜리 블록을 만든다</span>
+              <span>지금 바로 시간 잡기 (현재 시각부터 {fmtEst(eff.estMin)})</span>
             </label>
 
             <label className="fld">
@@ -387,7 +387,6 @@ export function AddTask({ open, onClose }: { open: boolean; onClose: () => void 
               />
             </label>
 
-            <p className="hint">반복(RRULE)은 M5다 — 스키마 자리만 비워뒀다.</p>
           </details>
         </div>
 
@@ -413,13 +412,13 @@ function sentence(
   p: { s: ReturnType<typeof priorityScore>; rank: number | null; total: number },
 ) {
   if (draft.kind === 'someday') {
-    return '인박스로 들어간다 — 날짜를 정하기 전까지 급한 순 정렬에서 빠진다';
+    return '인박스에 들어가요. 날짜를 정하기 전까지는 급한 순 정렬에서 빠져요.';
   }
   const when =
     draft.kind === 'day'
       ? `${fmtDate(draft.day_of as string)} 하루 할 일`
       : `${new Date(draft.due_at as string).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} 마감`;
-  const rank = p.rank ? ` · 급한 순 ${p.rank}/${p.total}번째` : '';
+  const rank = p.rank ? ` · 급한 순 ${p.total}개 중 ${p.rank}번째` : '';
   return `${when} · ${fmtEst(draft.estimate_min ?? 60)} · 점수 ${p.s.score.toFixed(1)}${rank}`;
 }
 

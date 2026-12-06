@@ -186,10 +186,10 @@ export function MonthPicker({ value, onPick }: { value: string | null; onPick: (
 
       <Text style={{ color: th.textFaint, fontSize: 11, textAlign: 'center', paddingBottom: 6 }}>
         {level === 'day'
-          ? '「2026년」이나 「10월」을 누르면 연·월을 한 번에 고른다'
+          ? '「2026년」이나 「10월」을 누르면 연도와 월을 바로 고를 수 있어요'
           : level === 'month'
-            ? '달을 고르면 날짜로 돌아간다'
-            : '연도를 고르면 달로 넘어간다'}
+            ? '월을 고르면 날짜 선택으로 돌아가요'
+            : '연도를 고르면 월 선택으로 넘어가요'}
       </Text>
     </View>
   );

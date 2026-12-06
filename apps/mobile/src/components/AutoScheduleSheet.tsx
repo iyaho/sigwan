@@ -56,7 +56,7 @@ export function AutoScheduleSheet({ open, onClose }: { open: boolean; onClose: (
         </Text>
       </View>
       {autoEdited && (
-        <Text style={{ color: th.textFaint, fontSize: 11 }}>범위를 바꾸면 옮겨둔 제안은 다시 계산된다</Text>
+        <Text style={{ color: th.textFaint, fontSize: 11 }}>범위를 바꾸면 직접 옮긴 제안도 다시 계산돼요</Text>
       )}
 
       {byDay.map(([day, ps]) => (
@@ -83,7 +83,7 @@ export function AutoScheduleSheet({ open, onClose }: { open: boolean; onClose: (
 
       {!proposals.length && (
         <Text style={{ color: th.textFaint, fontSize: 12 }}>
-          {autoRange === 'today' ? '오늘 남은 시간에는 넣을 자리가 없다.' : '넣을 제안이 없다.'}
+          {autoRange === 'today' ? '오늘 남은 시간에는 넣을 자리가 없어요.' : '배치할 할 일이 없어요.'}
         </Text>
       )}
 
@@ -91,7 +91,7 @@ export function AutoScheduleSheet({ open, onClose }: { open: boolean; onClose: (
       {unplaced.length > 0 && (
         <View style={[styles.unplaced, { borderColor: '#e5484d' }]}>
           <Text style={{ color: '#e5484d', fontSize: 13, fontWeight: '700' }}>
-            {autoRange === 'today' ? '오늘' : '이번 주'} 안 들어가는 것 {unplaced.length}개
+            {autoRange === 'today' ? '오늘' : '7일 안에'} 못 넣은 할 일 {unplaced.length}개
           </Text>
           {unplaced.map((u) => (
             <View key={u.taskId} style={{ gap: 1, marginTop: 6 }}>
@@ -101,18 +101,18 @@ export function AutoScheduleSheet({ open, onClose }: { open: boolean; onClose: (
                 </Text>
               </Pressable>
               <Text style={{ color: th.textDim, fontSize: 11 }}>
-                {hours(u.shortfallMin)} 모자람 — {u.reason}
+                {hours(u.shortfallMin)} 부족 — {u.reason}
               </Text>
             </View>
           ))}
           <Text style={{ color: th.textFaint, fontSize: 11, marginTop: 8, lineHeight: 15 }}>
-            마감을 미루거나, 예상 시간을 줄이거나, 다른 일을 빼야 한다. 늘릴 수 있는 건 시간이 아니다.
+            마감을 미루거나, 예상 시간을 줄이거나, 다른 일을 빼야 해요. 시간은 늘릴 수 없으니까요.
           </Text>
         </View>
       )}
 
       <Text style={{ color: th.textFaint, fontSize: 11 }}>
-        시트를 닫고 타임라인의 점선 막대를 길게 눌러 끌면 자리를 옮길 수 있다.
+        시트를 닫고 타임라인의 점선 막대를 길게 눌러 끌면 자리를 옮길 수 있어요.
       </Text>
 
       <View style={{ flexDirection: 'row', gap: sp[2] }}>

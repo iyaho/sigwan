@@ -60,11 +60,11 @@ export function SlotPickerSheet({ at, onClose }: { at: Date | null; onClose: () 
   return (
     <Sheet open onClose={onClose} title={`${label}에 잡기`}>
       {rows.length === 0 ? (
-        <Text style={[styles.empty, { color: th.textFaint }]}>잡을 할 일이 없다.</Text>
+        <Text style={[styles.empty, { color: th.textFaint }]}>넣을 할 일이 없어요.</Text>
       ) : blocked ? (
         <Text style={[styles.empty, { color: th.textFaint }]}>
-          여기는 {MIN_SESSION_MIN}분도 안 남았다.
-          {alt ? ` ${hhmm(alt)}부터 비어 있다.` : ' 오늘은 자리가 없다.'}
+          여기는 빈 시간이 {MIN_SESSION_MIN}분도 안 돼요.
+          {alt ? ` ${hhmm(alt)}부터 비어 있어요.` : ' 오늘은 더 넣을 자리가 없어요.'}
         </Text>
       ) : (
         <View style={{ gap: 2 }}>
@@ -94,7 +94,7 @@ export function SlotPickerSheet({ at, onClose }: { at: Date | null; onClose: () 
                   </Text>
                   <Text style={[styles.meta, { color: th.textFaint }]} numberOfLines={1}>
                     {fit.tooSmall
-                      ? `자리가 ${fit.minutes}분뿐`
+                      ? `빈 시간이 ${fit.minutes}분뿐이에요`
                       : fitSummary(fit, want)}
                     {fit.truncated && !fit.tooSmall ? ` · ${FIT_LIMIT_LABEL[fit.limitedBy]}` : ''}
                   </Text>

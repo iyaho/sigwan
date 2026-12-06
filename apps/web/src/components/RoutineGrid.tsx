@@ -117,7 +117,7 @@ export function RoutineGrid() {
       if (r.id === exceptId || r.deleted_at) continue;
       if (s >= r.end_min || e <= r.start_min) continue;
       const hit = r.weekdays.find((w) => wds.includes(w));
-      if (hit !== undefined) return `${WEEKDAY_SHORT[hit]} ${r.name}과 겹친다`;
+      if (hit !== undefined) return `${WEEKDAY_SHORT[hit]}요일 「${r.name}」 일정과 겹쳐요`;
     }
     return null;
   }
@@ -137,7 +137,7 @@ export function RoutineGrid() {
   function onDown(e: React.PointerEvent) {
     if (edit) return; // 편집 중에는 새로 만들지 않는다
     if (!currentTimetableId) {
-      setErr('먼저 시간표를 만든다');
+      setErr('시간표를 먼저 만들어 주세요');
       return;
     }
     const p = posOf(e);
@@ -161,7 +161,7 @@ export function RoutineGrid() {
     const t = Math.min(rangeEnd, Math.max(from, to));
     if (t - s < MIN_LEN) return;
     if (conflict([wd], s, t, null)) {
-      setErr('이미 다른 고정 일정이 있는 자리다');
+      setErr('이미 다른 고정 일정이 있는 시간이에요');
       return;
     }
     setErr(null);
@@ -178,15 +178,15 @@ export function RoutineGrid() {
   async function save() {
     if (!edit) return;
     if (!edit.name.trim()) {
-      setErr('이름을 넣는다');
+      setErr('이름을 입력해 주세요');
       return;
     }
     if (!edit.weekdays.length) {
-      setErr('요일을 하나 이상 고른다');
+      setErr('요일을 하나 이상 골라 주세요');
       return;
     }
     if (edit.end <= edit.start) {
-      setErr('끝나는 시각이 시작보다 빠르다. 자정을 넘는 일정은 둘로 나눠 넣는다');
+      setErr('끝나는 시각은 시작 시각보다 늦어야 해요. 자정을 넘기는 일정은 둘로 나눠서 넣어 주세요.');
       return;
     }
     const c = conflict(edit.weekdays, edit.start, edit.end, edit.id);
@@ -243,7 +243,7 @@ export function RoutineGrid() {
           {timetables.map((t) => (
             <option key={t.id} value={t.id}>
               {t.name}
-              {t.active_to ? ' (지남)' : ''}
+              {t.active_to ? ' (종료)' : ''}
             </option>
           ))}
         </select>
@@ -264,14 +264,14 @@ export function RoutineGrid() {
               className="txt txt-sm"
               value={current.active_to ?? ''}
               onChange={(e) => void saveTimetable({ ...current, active_to: e.target.value || null })}
-              title="끝 — 비우면 진행 중"
+              title="종료일 — 비우면 계속 적용돼요"
               style={{ width: 'auto' }}
             />
           </>
         )}
 
-        <button type="button" className="icon-btn" onClick={() => void newSemester(true)} title="지금 것을 복제해 새 시간표를 만든다">
-          복제해 새로
+        <button type="button" className="icon-btn" onClick={() => void newSemester(true)} title="지금 시간표를 복사해서 새 시간표 만들기">
+          복사해서 만들기
         </button>
         <button type="button" className="icon-btn" onClick={() => void newSemester(false)}>
           + 빈 시간표
@@ -281,7 +281,7 @@ export function RoutineGrid() {
             type="button"
             className="icon-btn danger"
             onClick={() => {
-              if (window.confirm(`「${current.name}」과 그 안의 고정 일정을 지울까?`)) void removeTimetable(current.id);
+              if (window.confirm(`「${current.name}」 시간표와 그 안의 고정 일정을 모두 삭제할까요?`)) void removeTimetable(current.id);
             }}
           >
             삭제
@@ -290,7 +290,7 @@ export function RoutineGrid() {
       </div>
 
       {!timetables.length && (
-        <p className="hint">시간표가 없다. 「+ 빈 시간표」로 한 벌 만들면 그 안에 일정을 넣는다.</p>
+        <p className="hint">시간표가 없어요. 「+ 빈 시간표」로 하나 만든 뒤 일정을 추가해 주세요.</p>
       )}
 
       <div className="rg-head">
@@ -373,7 +373,7 @@ export function RoutineGrid() {
       </div>
 
       <div className="rg-foot">
-        <span className="hint">빈 칸을 세로로 끌면 새 일정이 생긴다. 블록을 누르면 고친다.</span>
+        <span className="hint">빈 칸을 세로로 끌면 새 일정이 생겨요. 블록을 누르면 수정할 수 있어요.</span>
         {!hasWeekend && (
           <button type="button" className="icon-btn" onClick={() => setWeekendOn((v) => !v)}>
             {showWeekend ? '주말 숨기기' : '+ 주말'}
@@ -442,7 +442,7 @@ export function RoutineGrid() {
             <span className="sub-label">색</span>
             <ColorPicker value={edit.color} onChange={(c) => setEdit({ ...edit, color: c })} />
           </div>
-          <span className="hint">기간은 시간표가 갖는다 — 위에서 고친다.</span>
+          <span className="hint">기간은 시간표마다 정해져요. 위에서 바꿀 수 있어요.</span>
 
           {err && <p className="err">{err}</p>}
 

@@ -43,10 +43,10 @@ export function DayAgenda({ day, onPickSlot }: { day: Date; onPickSlot?: (at: Da
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
       <Text style={[styles.section, { color: th.textFaint }]}>
-        잡은 시간 {scheduled.length > 0 ? `· ${scheduled.length}개` : ''}
+        시간을 잡은 일 {scheduled.length > 0 ? `· ${scheduled.length}개` : ''}
       </Text>
       {scheduled.length === 0 ? (
-        <Text style={[styles.empty, { color: th.textFaint }]}>이 날은 아직 아무것도 안 잡혀 있다.</Text>
+        <Text style={[styles.empty, { color: th.textFaint }]}>이날은 아직 잡힌 일정이 없어요.</Text>
       ) : (
         scheduled.map((b: Block) => {
           const t = b.task_id ? taskById.get(b.task_id) : undefined;
@@ -79,10 +79,10 @@ export function DayAgenda({ day, onPickSlot }: { day: Date; onPickSlot?: (at: Da
       )}
 
       <Text style={[styles.section, { color: th.textFaint }]}>
-        시간 안 잡음 {unscheduled.length > 0 ? `· ${unscheduled.length}개` : ''}
+        시간을 안 잡은 일 {unscheduled.length > 0 ? `· ${unscheduled.length}개` : ''}
       </Text>
       {unscheduled.length === 0 ? (
-        <Text style={[styles.empty, { color: th.textFaint }]}>이 날 마감인 것은 전부 시간이 잡혀 있다.</Text>
+        <Text style={[styles.empty, { color: th.textFaint }]}>이날 마감인 할 일은 모두 시간이 잡혀 있어요.</Text>
       ) : (
         unscheduled.map((t: Task) => {
           const s = priorityScore(t);

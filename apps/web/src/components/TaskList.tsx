@@ -64,7 +64,7 @@ export function TaskList() {
     return m;
   }, [tasks]);
 
-  if (!rows.length) return <p className="empty">여기엔 아무것도 없다.</p>;
+  if (!rows.length) return <p className="empty">할 일이 없어요.</p>;
 
   return (
     <div>
@@ -150,12 +150,12 @@ function Row({
         <div className="title">{task.title}</div>
         <div className="meta">
           {task.due_at && <span>{fmtDue(task.due_at)}</span>}
-          {task.day_of && !task.due_at && <span>{task.day_of}</span>}
+          {task.day_of && !task.due_at && <span>{fmtDay(task.day_of)}</span>}
           <span>{fmtEst(task.estimate_min)}</span>
           <span>중요도 {task.importance}</span>
           {task.estimate_is_ai && <span className="ai-badge">AI 추정</span>}
           {task.pinned && <span>📌</span>}
-          {offView && <span className="offview-badge">이 뷰 밖</span>}
+          {offView && <span className="offview-badge">현재 보기 범위 밖</span>}
           {task.parent_id && <span className="hint-inline">↳ 하위</span>}
           {kids && (
             <span className="kids">
@@ -186,7 +186,11 @@ function Row({
 }
 
 function fmtEst(min: number) {
-  return min >= 60 ? `${(min / 60).toFixed(min % 60 ? 1 : 0)}h` : `${min}m`;
+  return min >= 60 ? `${(min / 60).toFixed(min % 60 ? 1 : 0)}시간` : `${min}분`;
+}
+function fmtDay(ymd: string) {
+  const [, m, d] = ymd.split('-');
+  return `${Number(m)}. ${Number(d)}.`;
 }
 
 function fmtDue(iso: string) {

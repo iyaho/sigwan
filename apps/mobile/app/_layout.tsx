@@ -24,13 +24,13 @@ export default function RootLayout() {
   if (error) {
     return (
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24, gap: 14, backgroundColor: th.bg }}>
-        <Text style={{ color: '#e5484d', fontSize: 17, fontWeight: '700' }}>로컬 DB를 못 열었다</Text>
+        <Text style={{ color: '#e5484d', fontSize: 17, fontWeight: '700' }}>저장된 데이터를 열지 못했어요</Text>
         <Text selectable style={{ color: th.text, fontSize: 13, lineHeight: 19 }}>
           {error}
         </Text>
         <Text style={{ color: th.textFaint, fontSize: 12, lineHeight: 17 }}>
-          스키마가 바뀐 뒤 처음 열 때 나면 설정 → dev 리셋이 답이지만, 지금은 그 화면까지 못 간다.
-          앱을 지웠다 다시 깔면 DB가 새로 만들어진다.
+          앱을 업데이트한 직후라면 데이터 구조가 바뀌어서 생긴 문제일 수 있어요. 다시 시도해도 안 되면 앱을 지우고
+          다시 설치해 주세요. 이 기기에만 있던 데이터는 사라지지만, 서버에 동기화된 데이터는 다시 로그인하면 돌아와요.
         </Text>
         <Pressable
           onPress={() => void load()}
@@ -48,7 +48,7 @@ export default function RootLayout() {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: th.bg, gap: 12 }}>
         <ActivityIndicator color={th.accent} />
-        <Text style={{ color: th.textFaint, fontSize: 12 }}>로컬 DB 여는 중</Text>
+        <Text style={{ color: th.textFaint, fontSize: 12 }}>불러오는 중…</Text>
       </View>
     );
   }

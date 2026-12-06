@@ -22,7 +22,7 @@ export function LoginScreen() {
   async function submit() {
     setError(null);
     if (mode === 'up' && password !== password2) {
-      setError('비밀번호 두 칸이 다르다');
+      setError('비밀번호가 서로 달라요');
       return;
     }
     setBusy(true);
@@ -48,7 +48,7 @@ export function LoginScreen() {
       <Text style={{ color: th.textFaint, fontSize: 14, marginTop: -8 }}>할 일과 시간을 한 화면에</Text>
       <Row>
         <Chip label="로그인" on={mode === 'in'} onPress={() => setMode('in')} />
-        <Chip label="처음이면 가입" on={mode === 'up'} onPress={() => setMode('up')} />
+        <Chip label="회원가입" on={mode === 'up'} onPress={() => setMode('up')} />
       </Row>
       <Field label="아이디">
         <TextInput
@@ -80,7 +80,7 @@ export function LoginScreen() {
       )}
       {mode === 'up' && (
         <Text style={{ color: th.textFaint, fontSize: 12, lineHeight: 17 }}>
-          이메일·이름은 받지 않는다. 그래서 비밀번호를 잊으면 찾을 수 없다.
+          이메일이나 이름은 받지 않아요. 그래서 비밀번호를 잊어버리면 찾을 방법이 없어요.
         </Text>
       )}
       {error && <Text style={{ color: '#e5484d', fontSize: 13 }}>{error}</Text>}
@@ -91,7 +91,7 @@ export function LoginScreen() {
           style={[styles.submit, { backgroundColor: busy || !username || !password ? th.borderStrong : th.accent }]}
         >
           <Text style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>
-            {busy ? '잠깐…' : mode === 'up' ? '가입하고 시작' : '로그인'}
+            {busy ? '잠시만요…' : mode === 'up' ? '가입하고 시작하기' : '로그인'}
           </Text>
         </Pressable>
       </View>

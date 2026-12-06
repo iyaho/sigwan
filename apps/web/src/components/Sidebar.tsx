@@ -192,11 +192,11 @@ export function Sidebar({ onOpenSettings }: { onOpenSettings: () => void }) {
             ),
           )}
         </ul>
-        {!tags.length && <p className="hint" style={{ padding: '0 16px' }}>태그가 없다. + 로 만든다.</p>}
+        {!tags.length && <p className="hint" style={{ padding: '0 16px' }}>태그가 없어요. +를 눌러 만들어 보세요.</p>}
       </div>
       <AccountFoot />
       <div className="side-foot">
-        <button type="button" className="icon-btn" onClick={onOpenSettings} title="수면·고정 일정 (3.8)">
+        <button type="button" className="icon-btn" onClick={onOpenSettings} title="수면·고정 일정 설정">
           ⚙ 설정
         </button>
       </div>
@@ -252,7 +252,7 @@ function TagAdd({ onDone }: { onDone: () => void }) {
       <button type="submit" className="primary-btn primary-btn-sm" disabled={!name.trim()}>
         추가
       </button>
-      {dup && <p className="hint tag-form-err">같은 이름이 이미 있다</p>}
+      {dup && <p className="hint tag-form-err">같은 이름의 태그가 이미 있어요</p>}
     </form>
   );
 }
@@ -288,11 +288,11 @@ function TagEditRow({
       <button
         type="button"
         className={armed ? 'icon-btn danger' : 'icon-btn'}
-        title={count ? `${count}개 할 일에 붙어 있다` : '쓰이지 않는 태그'}
+        title={count ? `할 일 ${count}개에 붙어 있어요` : '쓰이지 않는 태그'}
         onClick={() => (armed ? removeTag(id) : setArmed(true))}
         onBlur={() => setArmed(false)}
       >
-        {armed ? `지울까? (${count})` : '×'}
+        {armed ? `삭제할까요? (${count})` : '×'}
       </button>
     </div>
   );

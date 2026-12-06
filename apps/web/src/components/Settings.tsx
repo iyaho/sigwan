@@ -70,7 +70,7 @@ export function Settings({ open, onClose }: { open: boolean; onClose: () => void
         <div className="fld">
           <span className="fld-label">수면</span>
           <p className="hint">
-            자동 배치가 이 시간을 피한다. 평일·주말 판정은 <b>일어나는 날</b> 기준이다 — 금요일 밤은 주말 규칙이다.
+            자동 배치는 이 시간을 피해서 잡아요. 평일·주말은 <b>일어나는 날</b>을 기준으로 나눠요. 그래서 금요일 밤에는 주말 시간이 적용돼요.
           </p>
           <div className="set-grid">
             <div className="set-card">
@@ -104,15 +104,15 @@ export function Settings({ open, onClose }: { open: boolean; onClose: () => void
               </button>
             ))}
           </div>
-          <span className="hint">수업이 끝나자마자 다음 일을 시작할 수는 없다. 맞닿는 자리마다 이만큼 띄운다.</span>
+          <span className="hint">수업이 끝나자마자 바로 다음 일을 시작하긴 어려워요. 자동 배치할 때 일정 사이를 이만큼 비워 둬요.</span>
         </div>
 
         {/* ── 고정 일정 ────────────────────────────────────── */}
         <div className="fld">
           <span className="fld-label">고정 일정</span>
           <p className="hint">
-            수업·알바·운동처럼 매주 같은 자리에 있는 것. 한 주치를 그려두면 그 기간 내내 적용된다.
-            회색 띠는 수면이다.
+            수업·알바·운동처럼 매주 같은 시간에 하는 일이에요. 한 주만 그려 두면 그 기간 내내 적용돼요.
+            회색 띠는 수면 시간이에요.
           </p>
           <RoutineGrid />
         </div>

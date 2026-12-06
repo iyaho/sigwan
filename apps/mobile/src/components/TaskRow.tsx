@@ -43,7 +43,7 @@ export function TaskRow({
         </Text>
         <View style={styles.meta}>
           {task.due_at && <Text style={[styles.metaText, { color: th.textFaint }]}>{fmtDue(task.due_at)}</Text>}
-          {task.day_of && !task.due_at && <Text style={[styles.metaText, { color: th.textFaint }]}>{task.day_of}</Text>}
+          {task.day_of && !task.due_at && <Text style={[styles.metaText, { color: th.textFaint }]}>{fmtDay(task.day_of)}</Text>}
           <Text style={[styles.metaText, { color: th.textFaint }]}>{fmtEst(task.estimate_min)}</Text>
           <Text style={[styles.metaText, { color: th.textFaint }]}>중요도 {task.importance}</Text>
           {task.pinned && <Text style={styles.metaText}>📌</Text>}
@@ -60,7 +60,11 @@ export function TaskRow({
 }
 
 function fmtEst(min: number) {
-  return min >= 60 ? `${(min / 60).toFixed(min % 60 ? 1 : 0)}h` : `${min}m`;
+  return min >= 60 ? `${(min / 60).toFixed(min % 60 ? 1 : 0)}시간` : `${min}분`;
+}
+function fmtDay(ymd: string) {
+  const [, m, d] = ymd.split('-');
+  return `${Number(m)}/${Number(d)}`;
 }
 function fmtDue(iso: string) {
   const d = new Date(iso);
