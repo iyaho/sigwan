@@ -1,8 +1,9 @@
 // 점검용 데모 계정 — 만들고(이미 있으면 로그인), 비어 있으면 「대학생의 한 주」 데이터를 넣는다.
 //
-//   DEMO_PASSWORD='…' TZ=Asia/Seoul NODE_USE_ENV_PROXY=1 node scripts/demo-account.mjs
+//   DEMO_PASSWORD='…' TZ=Asia/Seoul NODE_USE_ENV_PROXY=1 node scripts/demo-account.mjs [--reset]
 //
-// 날짜는 돌리는 날 기준이다 — 점검 직전에 계정을 지우고 다시 돌리면 「이번 주」가 된다.
+// 날짜는 돌리는 날 기준이다. --reset을 주면 계정을 지우고(delete_my_account) 같은 아이디·비밀번호로 다시 만든다 —
+// 점검 직전에 돌리면 「이번 주」 데이터가 된다.
 // 신규 가입이 닫혀 있으면 만들기는 실패한다(로그인은 된다). 그때는 잠깐 열고 돌린다.
 // 주소와 publishable 키는 공개 값이다 (packages/core/src/auth.ts). 비밀번호는 이 파일에 두지 않는다.
 
@@ -27,6 +28,12 @@ async function call(path, body, token) {
 
 // ── 계정 ──────────────────────────────────────────────────────────────
 let r = await call('/auth/v1/token?grant_type=password', { email, password: PASSWORD });
+if (r.status === 200 && process.argv.includes('--reset')) {
+  const del = await call('/rest/v1/rpc/delete_my_account', {}, r.data.access_token);
+  if (del.status >= 300) throw new Error(`지우기 실패: ${JSON.stringify(del.data)}`);
+  console.log(`지웠다: ${USERNAME}`);
+  r = { status: 0 };
+}
 if (r.status !== 200) {
   r = await call('/auth/v1/signup', { email, password: PASSWORD, data: { username: USERNAME } });
   if (!r.data?.access_token) throw new Error(`가입 실패: ${JSON.stringify(r.data)}`);
