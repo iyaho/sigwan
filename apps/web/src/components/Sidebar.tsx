@@ -98,7 +98,6 @@ export function Sidebar({ onOpenSettings }: { onOpenSettings: () => void }) {
     <aside className="col sidebar">
       <div className="pane-head">
         <span className="brand">시관</span>
-        <span style={{ fontSize: 11, color: 'var(--text-faint)' }}>M1 · 로컬 저장</span>
         <button
           type="button"
           className="icon-btn"
