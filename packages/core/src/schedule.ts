@@ -339,7 +339,7 @@ export function autoSchedule(input: AutoScheduleInput): AutoScheduleResult {
         taskId: task.id,
         title: task.title,
         shortfallMin: Math.round(remain),
-        reason: placedAny ? '일부만 들어감 — 남은 만큼 자리가 없다' : due < start.getTime() ? '마감이 지났다' : '빈 자리가 없다',
+        reason: placedAny ? '일부만 넣었어요. 나머지는 들어갈 자리가 없어요' : due < start.getTime() ? '마감이 지났어요' : '빈 시간이 없어요',
       });
     }
   }

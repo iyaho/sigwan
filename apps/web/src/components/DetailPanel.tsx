@@ -35,7 +35,7 @@ export function DetailPanel() {
     return (
       <aside className="col detail" data-open={false} ref={ref}>
         <div className="pane-head">상세</div>
-        <p className="empty">할 일을 고르면 점수 분해가 여기 나온다.</p>
+        <p className="empty">할 일을 고르면 여기에 상세 정보와 점수가 나와요.</p>
       </aside>
     );
   }

@@ -131,12 +131,12 @@ export async function signUp(username: string, password: string) {
     options: { data: { username: u } },
   });
   if (error) throw new Error(authErrorMessage(error));
-  if (!data.session) throw new Error('가입은 됐는데 로그인이 안 됐다 — 서버의 Confirm email이 켜져 있다');
+  if (!data.session) throw new Error('가입은 됐지만 로그인하지 못했어요 (서버의 이메일 인증 설정이 켜져 있어요)');
   await afterSignIn(data.session);
 }
 
 export async function signIn(username: string, password: string) {
-  if (!username.trim() || !password) throw new Error('아이디와 비밀번호를 넣는다');
+  if (!username.trim() || !password) throw new Error('아이디와 비밀번호를 입력해 주세요');
   const { data, error } = await supabase.auth.signInWithPassword({ email: authEmail(username), password });
   if (error) throw new Error(authErrorMessage(error));
   await afterSignIn(data.session);
@@ -168,11 +168,11 @@ export async function signOut() {
  */
 export async function deleteAccount(password: string) {
   const username = useStore.getState().account?.username;
-  if (!username) throw new Error('로그인 상태가 아니다');
+  if (!username) throw new Error('로그인 상태가 아니에요');
   const check = await supabase.auth.signInWithPassword({ email: authEmail(username), password });
   if (check.error) throw new Error(authErrorMessage(check.error));
   const { error } = await supabase.rpc('delete_my_account');
-  if (error) throw new Error(`계정을 지우지 못했다: ${error.message}`);
+  if (error) throw new Error(`계정을 삭제하지 못했어요: ${error.message}`);
   sync.stop();
   await supabase.auth.signOut({ scope: 'local' });
   session = null;

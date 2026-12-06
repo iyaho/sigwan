@@ -53,9 +53,9 @@ export function TaskDetailSheet() {
         label="마감"
         hint={
           task.kind === 'someday'
-            ? '날짜가 없어 인박스에 있다 — 급한 순 정렬에서 빠진다'
+            ? '날짜가 없어서 인박스에 있어요. 급한 순 정렬에서는 빠져요.'
             : task.kind === 'day'
-              ? '암묵 마감 23:59. 시각을 넣으면 기한 투두가 된다'
+              ? '시각을 정하지 않으면 그날 23:59가 마감이에요'
               : undefined
         }
       >
@@ -164,7 +164,7 @@ export function TaskDetailSheet() {
       </Field>
 
       {kids.length > 0 && (
-        <Field label="하위">
+        <Field label="하위 할 일">
           <View style={[styles.bar, { backgroundColor: th.sunken }]}>
             <View style={[styles.barFill, { width: `${task.progress * 100}%`, backgroundColor: th.accent }]} />
           </View>
@@ -192,7 +192,7 @@ export function TaskDetailSheet() {
               ))}
           </View>
         ) : (
-          <Text style={{ color: th.textFaint, fontSize: 12 }}>미스케줄</Text>
+          <Text style={{ color: th.textFaint, fontSize: 12 }}>아직 잡힌 블록이 없어요</Text>
         )}
       </Field>
 
@@ -218,7 +218,7 @@ export function TaskDetailSheet() {
       >
         <Text style={{ color: armed ? '#fff' : th.textDim, fontSize: 13 }}>
           {armed
-            ? `정말 지울까? (${kids.length ? `하위 ${kids.length}개 · ` : ''}블록 ${myBlocks.length}개 함께)`
+            ? `정말 삭제할까요? (${kids.length ? `하위 할 일 ${kids.length}개 · ` : ''}블록 ${myBlocks.length}개도 함께)`
             : '할 일 삭제'}
         </Text>
       </Pressable>

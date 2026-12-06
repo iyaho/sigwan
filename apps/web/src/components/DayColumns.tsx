@@ -424,7 +424,7 @@ export function DayColumns({ start, days }: { start: Date; days: number }) {
                         className="rc-check"
                         disabled={future}
                         aria-pressed={done}
-                        title={future ? '아직 오지 않은 날이다' : done ? '체크 해제' : '했다고 표시'}
+                        title={future ? '아직 오지 않은 날이에요' : done ? '체크 해제' : '완료로 표시'}
                         style={done ? { background: o.routine.color, borderColor: o.routine.color } : undefined}
                         onClick={() => void toggleRoutineCheck(o.routine.id, o.day)}
                       >

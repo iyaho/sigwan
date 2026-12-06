@@ -71,16 +71,16 @@ export function RoutineSheet({
       if (r.id === routine?.id || r.deleted_at) continue;
       if (start >= r.end_min || end <= r.start_min) continue;
       const hit = r.weekdays.find((w) => weekdays.includes(w));
-      if (hit !== undefined) return `${WEEKDAY_SHORT[hit]} ${r.name}과 겹친다`;
+      if (hit !== undefined) return `${WEEKDAY_SHORT[hit]}요일 「${r.name}」 일정과 겹쳐요`;
     }
     return null;
   }
 
   async function submit() {
-    if (!name.trim()) return setErr('이름을 넣는다');
-    if (!weekdays.length) return setErr('요일을 하나 이상 고른다');
+    if (!name.trim()) return setErr('이름을 입력해 주세요');
+    if (!weekdays.length) return setErr('요일을 하나 이상 골라 주세요');
     // 자정을 넘는 일정은 펼칠 때 길이가 음수가 된다 (3.8.1)
-    if (end <= start) return setErr('끝나는 시각이 시작보다 빠르다. 자정을 넘는 일정은 둘로 나눠 넣는다');
+    if (end <= start) return setErr('끝나는 시각은 시작 시각보다 늦어야 해요. 자정을 넘기는 일정은 둘로 나눠서 넣어 주세요.');
     const c = conflict();
     if (c) return setErr(c);
 
@@ -133,7 +133,7 @@ export function RoutineSheet({
         />
       </Field>
 
-      <Field label="요일" hint="여러 요일을 고르면 한 일정으로 묶인다">
+      <Field label="요일" hint="여러 요일을 고르면 하나의 일정으로 묶여요">
         <Row>
           {WEEKDAY_SHORT.map((w, i) => (
             <Chip
@@ -176,7 +176,7 @@ export function RoutineSheet({
             onPress={() => (armed ? removeRoutine(routine.id).then(onClose) : setArmed(true))}
             style={[styles.danger, { borderColor: '#e5484d' }]}
           >
-            <Text style={{ color: '#e5484d', fontSize: 12 }}>{armed ? '정말 지울까?' : '삭제'}</Text>
+            <Text style={{ color: '#e5484d', fontSize: 12 }}>{armed ? '정말 삭제할까요?' : '삭제'}</Text>
           </Pressable>
         )}
       </View>

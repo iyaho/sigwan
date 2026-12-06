@@ -26,7 +26,7 @@ export default function SettingsScreen() {
     syncStatus.state === 'syncing'
       ? '동기화 중…'
       : syncStatus.state === 'error'
-        ? '오프라인 — 연결되면 올린다'
+        ? '오프라인 — 연결되면 동기화해요'
         : syncStatus.lastAt
           ? `동기화됨 ${new Date(syncStatus.lastAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}`
           : '—';
@@ -36,8 +36,8 @@ export default function SettingsScreen() {
     const n = await pendingCount();
     Alert.alert(
       '로그아웃',
-      '이 기기의 데이터를 지운다. 계정(서버)에는 그대로 남아 다시 로그인하면 돌아온다.' +
-        (n ? `\n\n아직 서버에 못 올린 변경 ${n}개는 사라진다 — 인터넷 연결을 확인하고 다시 하는 게 낫다.` : ''),
+      '이 기기에 저장된 데이터가 지워져요. 계정(서버)에는 그대로 남아 있어서 다시 로그인하면 돌아와요.' +
+        (n ? `\n\n아직 서버에 올리지 못한 변경 ${n}개는 사라져요. 인터넷 연결을 확인한 뒤 다시 시도하는 게 좋아요.` : ''),
       [
         { text: '취소', style: 'cancel' },
         { text: '로그아웃', style: 'destructive', onPress: () => void signOut() },
@@ -81,18 +81,18 @@ export default function SettingsScreen() {
         {/* 로그인 화면을 지나야 여기 온다(_layout) — 게스트 상태는 없다 */}
         <InfoRow label={`@${account?.username ?? ''}`} value={syncLabel} />
         <Link label="지금 동기화" onPress={() => void sync.syncNow()} />
-        <Link label="로그아웃" value="이 기기의 데이터를 지운다" onPress={() => void logout()} />
-        <Link label="계정 삭제" value="되돌릴 수 없다" onPress={() => setDeleteSheet(true)} />
+        <Link label="로그아웃" value="이 기기의 데이터가 지워져요" onPress={() => void logout()} />
+        <Link label="계정 삭제" value="되돌릴 수 없어요" onPress={() => setDeleteSheet(true)} />
 
         <Text style={[styles.section, { color: th.textFaint }]}>정렬</Text>
         <InfoRow
-          label="급함 ↔ 중요 가중치"
+          label="급함 ↔ 중요도 비중"
           value={`${settings.weight_urgent} / ${Math.round((1 - settings.weight_urgent) * 10) / 10}`}
         />
-        <InfoRow label="반감 상수" value={`${settings.half_life_hours}h`} />
+        <InfoRow label="반감기" value={`${settings.half_life_hours}시간`} />
 
         <Text style={[styles.section, { color: th.textFaint }]}>데이터</Text>
-        <InfoRow label="할 일" value={`${tasks.filter((t) => !t.deleted_at).length}개 · 로컬 SQLite`} />
+        <InfoRow label="할 일" value={`${tasks.filter((t) => !t.deleted_at).length}개 · 이 기기에 저장됨`} />
         <InfoRow label="동기화" value={syncLabel} />
 
         {__DEV__ && (

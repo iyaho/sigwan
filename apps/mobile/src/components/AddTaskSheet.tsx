@@ -146,7 +146,7 @@ export function AddTaskSheet({
           autoFocus
           value={title}
           onChangeText={setTitle}
-          placeholder="무엇을 해야 하나"
+          placeholder="무엇을 해야 하나요?"
           placeholderTextColor={th.textFaint}
           maxLength={200}
           style={[styles.input, { borderColor: th.borderStrong, color: th.text, backgroundColor: th.bg }]}
@@ -155,7 +155,7 @@ export function AddTaskSheet({
 
       <Field
         label="언제까지"
-        hint={dateStr ? '시각을 비우면 그날 하루 할 일, 넣으면 기한 투두' : undefined}
+        hint={dateStr ? '시각을 비우면 그날 안에 할 일, 정하면 그 시각까지 할 일이 돼요' : undefined}
       >
         <Row>
           {DATE_CHIPS.map((c) => (
@@ -217,7 +217,7 @@ export function AddTaskSheet({
       {/* 3.3-2는 "칩으로 탭 한 번"이다. 그 근거는 폰에서 #!@ 를 치려면 키보드를 다섯 번
           바꾸게 된다는 것이었는데, 숫자는 number-pad 하나로 끝나서 그 근거가 안 걸린다.
           그래서 칩과 ±15분을 그대로 두고 「직접」을 따로 붙인다. 40분·3시간이 필요할 때가 있다. */}
-      <Field label="얼마나 걸릴까" hint={estDirect ? `${EST_INPUT_MIN}~${EST_INPUT_MAX}분` : undefined}>
+      <Field label="예상 소요 시간" hint={estDirect ? `${EST_INPUT_MIN}~${EST_INPUT_MAX}분` : undefined}>
         <Row>
           {EST_CHIPS.map(([label, v]) => (
             <Chip
@@ -305,7 +305,7 @@ export function AddTaskSheet({
               {scheduleNow && <Text style={{ color: '#fff', fontSize: 12, lineHeight: 14 }}>✓</Text>}
             </View>
             <Text style={{ color: th.textDim, fontSize: 13, flex: 1 }}>
-              지금 블록 잡기 — 현재 시각부터 {fmtEst(estMin)}
+              지금 바로 시간 잡기 (현재 시각부터 {fmtEst(estMin)})
             </Text>
           </Pressable>
           <Field label="메모">
@@ -353,12 +353,12 @@ function sentence(
   draft: Partial<Task> & { title: string },
   p: { s: ReturnType<typeof priorityScore>; rank: number | null; total: number },
 ) {
-  if (draft.kind === 'someday') return '인박스로 들어간다 — 날짜를 정하기 전까지 급한 순 정렬에서 빠진다';
+  if (draft.kind === 'someday') return '인박스에 들어가요. 날짜를 정하기 전까지는 급한 순 정렬에서 빠져요.';
   const when =
     draft.kind === 'day'
       ? `${fmtYmd(draft.day_of as string)} 하루 할 일`
       : `${new Date(draft.due_at as string).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} 마감`;
-  const rank = p.rank ? ` · 급한 순 ${p.rank}/${p.total}번째` : '';
+  const rank = p.rank ? ` · 급한 순 ${p.total}개 중 ${p.rank}번째` : '';
   return `${when} · ${fmtEst(draft.estimate_min ?? 60)} · 점수 ${p.s.score.toFixed(1)}${rank}`;
 }
 

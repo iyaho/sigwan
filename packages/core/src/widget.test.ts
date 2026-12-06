@@ -175,6 +175,6 @@ describe('urgentWidgetData — 급한 순 맨 위 세 개', () => {
     expect(items).toHaveLength(3);
     expect(items.map((i) => i.id)).not.toContain('d');
     expect(Object.fromEntries(items.map((i) => [i.id, i.due]))).toEqual({ a: '지남', b: '오늘 14:00', c: '내일' });
-    expect(items[0]!.grade).toBe('지금당장');
+    expect(items[0]!.grade).toBe('지금 당장');
   });
 });

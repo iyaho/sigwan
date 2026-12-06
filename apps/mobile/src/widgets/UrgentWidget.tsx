@@ -27,7 +27,7 @@ export function UrgentWidget({ items, th }: { items: UrgentItem[]; th: Theme }) 
       <TextWidget text="급한 3개" style={{ fontSize: 13, fontWeight: '700', color: c(th.text), marginBottom: 4 }} />
       {items.length === 0 ? (
         <FlexWidget style={{ flex: 1, width: 'match_parent', justifyContent: 'center', alignItems: 'center' }}>
-          <TextWidget text="급한 게 없다" style={{ fontSize: 12, color: c(th.textFaint) }} />
+          <TextWidget text="급한 일이 없어요" style={{ fontSize: 12, color: c(th.textFaint) }} />
         </FlexWidget>
       ) : (
         items.map((it) => (

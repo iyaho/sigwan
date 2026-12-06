@@ -75,7 +75,7 @@ export default function RoutineScreen() {
           <View style={{ flex: 1 }}>
             <Text style={[styles.h1, { color: th.text }]}>시간표</Text>
             <Text style={{ color: th.textFaint, fontSize: 12, marginTop: 2 }}>
-              {current ? `${current.name} · 일정 ${routines.length}개` : '시간표를 먼저 만든다'}
+              {current ? `${current.name} · 일정 ${routines.length}개` : '시간표를 먼저 만들어 주세요'}
             </Text>
           </View>
           <Pressable
@@ -119,7 +119,7 @@ export default function RoutineScreen() {
                 style={[styles.input, { borderColor: th.borderStrong, color: th.text, backgroundColor: th.bg }]}
               />
               <Text style={{ color: th.textFaint, fontSize: 11, lineHeight: 16 }}>
-                오늘부터 시작한다. 이전 시간표는 어제로 닫힌다 — 기간이 겹치면 자동 배치가 둘을 합쳐서 피해버린다.
+                오늘부터 적용되고, 기존 시간표는 어제 날짜로 끝나요. 기간이 겹치면 자동 배치가 두 시간표의 일정을 모두 피해서 잡기 때문이에요.
               </Text>
               <View style={{ flexDirection: 'row', gap: sp[2] }}>
                 <Pressable
@@ -130,7 +130,7 @@ export default function RoutineScreen() {
                   }}
                   style={[styles.btn, { backgroundColor: th.accent }]}
                 >
-                  <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>복제해 새로</Text>
+                  <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>복사해서 만들기</Text>
                 </Pressable>
                 <Pressable
                   onPress={async () => {
@@ -140,7 +140,7 @@ export default function RoutineScreen() {
                   }}
                   style={[styles.btn, { borderWidth: 1, borderColor: th.borderStrong }]}
                 >
-                  <Text style={{ color: th.text, fontSize: 13 }}>빈 시간표</Text>
+                  <Text style={{ color: th.text, fontSize: 13 }}>빈 시간표로 만들기</Text>
                 </Pressable>
               </View>
             </View>
@@ -158,7 +158,7 @@ export default function RoutineScreen() {
               </Pressable>
               {current.active_to && (
                 <Pressable onPress={() => saveTimetable({ ...current, active_to: null })} hitSlop={6}>
-                  <Text style={{ color: th.accent, fontSize: 11 }}>다시 열기</Text>
+                  <Text style={{ color: th.accent, fontSize: 11 }}>종료일 없애기</Text>
                 </Pressable>
               )}
               {timetables.length > 1 && (
@@ -166,7 +166,7 @@ export default function RoutineScreen() {
                   onPress={() => (armed ? removeTimetable(current.id).then(() => setArmed(false)) : setArmed(true))}
                   style={[styles.dateBtn, { borderColor: '#e5484d', marginLeft: 'auto' }]}
                 >
-                  <Text style={{ color: '#e5484d', fontSize: 11 }}>{armed ? '일정까지 지울까?' : '시간표 삭제'}</Text>
+                  <Text style={{ color: '#e5484d', fontSize: 11 }}>{armed ? '일정까지 삭제할까요?' : '시간표 삭제'}</Text>
                 </Pressable>
               )}
             </View>
@@ -184,7 +184,7 @@ export default function RoutineScreen() {
 
           {!timetables.length && (
             <Text style={{ color: th.textFaint, fontSize: 12 }}>
-              시간표가 없다. 「＋ 시간표」로 한 벌 만들면 그 안에 일정을 넣는다.
+              시간표가 없어요. 「＋ 시간표」로 하나 만든 뒤 일정을 추가해 주세요.
             </Text>
           )}
         </View>
@@ -201,15 +201,15 @@ export default function RoutineScreen() {
           />
           <Text style={[styles.hint, { color: th.textFaint }]}>
             {routines.length
-              ? '블록을 누르면 고친다. 회색 빗금은 수면이다.'
-              : '아직 없다. ＋ 추가로 넣으면 이 격자에 그려진다. 회색 빗금은 수면이다.'}
+              ? '블록을 누르면 수정할 수 있어요. 회색 빗금은 수면 시간이에요.'
+              : '아직 일정이 없어요. ＋ 추가로 넣으면 여기에 표시돼요. 회색 빗금은 수면 시간이에요.'}
           </Text>
         </View>
 
         {/* ── 수면 ─────────────────────────────────────────── */}
         <Text style={[styles.section, { color: th.textFaint }]}>수면</Text>
         <Text style={[styles.hint2, { color: th.textFaint }]}>
-          평일·주말 판정은 <Text style={{ fontWeight: '700' }}>일어나는 날</Text> 기준이다 — 금요일 밤은 주말 규칙이다.
+          평일·주말은 <Text style={{ fontWeight: '700' }}>일어나는 날</Text>을 기준으로 나눠요. 그래서 금요일 밤에는 주말 시간이 적용돼요.
         </Text>
         <View style={styles.cards}>
           <View style={[styles.card, { borderColor: th.border, backgroundColor: th.sunken }]}>
@@ -235,7 +235,7 @@ export default function RoutineScreen() {
             ))}
           </Row>
           <Text style={[styles.hint, { color: th.textFaint, paddingHorizontal: 0 }]}>
-            수업이 끝나자마자 다음 일을 시작할 수는 없다. 맞닿는 자리마다 이만큼 띄운다.
+            수업이 끝나자마자 바로 다음 일을 시작하긴 어려워요. 자동 배치할 때 일정 사이를 이만큼 비워 둬요.
           </Text>
         </View>
       </ScrollView>

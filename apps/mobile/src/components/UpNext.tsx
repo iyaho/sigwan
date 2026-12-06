@@ -35,7 +35,7 @@ export function UpNext({ onOpenTimeline }: { onOpenTimeline: () => void }) {
       {items.length === 0 ? (
         <Pressable onPress={onOpenTimeline} style={[styles.empty, { borderColor: th.border }]}>
           <Text style={{ color: th.textFaint, fontSize: 12 }}>
-            잡힌 블록이 없다 — 타임라인에서 길게 눌러 시간을 잡는다
+            잡힌 일정이 없어요. 타임라인에서 길게 눌러 시간을 잡아 보세요.
           </Text>
         </Pressable>
       ) : (

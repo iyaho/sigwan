@@ -157,13 +157,13 @@ export default function App() {
               placeholder="검색  /"
               aria-label="검색"
             />
-            <span className="trash-hint">여기로 막대를 끌면 블록만 지워진다</span>
+            <span className="trash-hint">여기로 막대를 끌어 놓으면 블록만 지워져요</span>
             <button
               type="button"
               onClick={() => propose()}
               className="auto-btn"
               style={{ marginLeft: 'auto' }}
-              title="아직 시간을 안 잡은 할 일을 수면·고정 일정을 피해 빈 자리에 넣어본다"
+              title="아직 시간을 안 잡은 할 일을 수면·고정 일정을 피해 빈 시간에 넣어 봐요"
             >
               ⚡ 자동 배치
             </button>
@@ -178,9 +178,9 @@ export default function App() {
               type="button"
               onClick={toggleDetailMode}
               className="ghost-btn"
-              title="상세를 오른쪽 패널로 볼지, 리스트에서 펼칠지"
+              title="상세 정보를 오른쪽 패널에서 볼지, 목록에서 펼쳐 볼지 골라요"
             >
-              상세: {detailMode === 'panel' ? '오른쪽 패널' : '리스트 펼침'}
+              상세: {detailMode === 'panel' ? '오른쪽 패널' : '목록에서 펼침'}
             </button>
           </div>
           <div className="pane-body">

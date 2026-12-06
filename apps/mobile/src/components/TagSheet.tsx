@@ -36,7 +36,7 @@ export function TagSheet({ open, onClose }: { open: boolean; onClose: () => void
 
   return (
     <Sheet open={open} onClose={onClose} title="태그">
-      <Field label="새 태그" hint={dup ? undefined : '색은 막대·칩에 쓰인다'}>
+      <Field label="새 태그" hint={dup ? undefined : '색은 할 일 옆 막대와 태그 칩에 쓰여요'}>
         <View style={{ flexDirection: 'row', gap: sp[2] }}>
           <TextInput
             value={name}
@@ -58,7 +58,7 @@ export function TagSheet({ open, onClose }: { open: boolean; onClose: () => void
             <Text style={{ color: '#fff', fontWeight: '700' }}>추가</Text>
           </Pressable>
         </View>
-        {dup && <Text style={{ color: '#e5484d', fontSize: 12 }}>같은 이름이 이미 있다</Text>}
+        {dup && <Text style={{ color: '#e5484d', fontSize: 12 }}>같은 이름의 태그가 이미 있어요</Text>}
         <Row>
           {ROUTINE_COLORS.map((c) => (
             <Pressable
@@ -97,16 +97,16 @@ export function TagSheet({ open, onClose }: { open: boolean; onClose: () => void
               style={[styles.del, armed === t.id && { backgroundColor: '#e5484d', borderColor: '#e5484d' }, { borderColor: th.border }]}
             >
               <Text style={{ fontSize: 11, color: armed === t.id ? '#fff' : th.textFaint }}>
-                {armed === t.id ? `정말? (${usage[t.id] ?? 0})` : '✕'}
+                {armed === t.id ? '정말 삭제?' : '✕'}
               </Text>
             </Pressable>
           </View>
         ))}
-        {!tags.length && <Text style={{ color: th.textFaint, fontSize: 12 }}>아직 없다.</Text>}
+        {!tags.length && <Text style={{ color: th.textFaint, fontSize: 12 }}>아직 태그가 없어요.</Text>}
       </Field>
 
       <Text style={{ color: th.textFaint, fontSize: 11, lineHeight: 16 }}>
-        동그라미를 누르면 색이 바뀐다. 이름은 눌러서 고치고, 지우기는 두 번 눌러야 한다.
+        동그라미를 누르면 색이 바뀌어요. 이름은 눌러서 바로 고칠 수 있고, 삭제하려면 ✕를 두 번 눌러야 해요.
       </Text>
     </Sheet>
   );

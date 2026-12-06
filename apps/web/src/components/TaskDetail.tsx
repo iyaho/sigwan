@@ -5,6 +5,13 @@ import { useEffect, useState } from 'react';
 import { KIND_LABEL, dueFields, dueParts } from '../lib/taskDate';
 import { useStore } from '../store';
 
+const SOURCE_LABEL: Record<Task['source'], string> = {
+  manual: '직접 입력',
+  quickadd: '한 줄 입력',
+  ai: 'AI 생성',
+  import: '가져오기',
+};
+
 /**
  * 상세 본문. 오른쪽 패널(DetailPanel)과 리스트 인라인 펼침(TaskList) 양쪽이 쓴다.
  * 두 벌로 두면 한쪽만 고쳐지고, 그러면 어느 쪽 배치가 나은지 비교가 성립하지 않는다.
@@ -81,13 +88,13 @@ export function TaskDetail({ task, compact = false }: { task: Task; compact?: bo
               value={timeStr}
               disabled={!dateStr}
               onChange={(e) => setDue(dateStr || null, e.target.value)}
-              title={dateStr ? '비우면 그날 하루 할 일' : '날짜를 먼저 정한다'}
+              title={dateStr ? '비우면 그날 안에 할 일이 돼요' : '날짜를 먼저 정해 주세요'}
             />
             {(dateStr || timeStr) && (
               <button
                 type="button"
                 className="icon-btn"
-                title="날짜를 지워 인박스로 보낸다"
+                title="날짜를 지우고 인박스로 보내기"
                 onClick={() => setDue(null, '')}
               >
                 ×
@@ -96,16 +103,16 @@ export function TaskDetail({ task, compact = false }: { task: Task; compact?: bo
           </div>
           <p className="hint">
             {task.kind === 'someday'
-              ? '날짜가 없어 인박스에 있다 — 급한 순 정렬에서 빠진다'
+              ? '날짜가 없어서 인박스에 있어요. 급한 순 정렬에서는 빠져요.'
               : task.kind === 'day'
-                ? '시각을 넣으면 기한 투두가 된다 (지금은 암묵 마감 23:59)'
-                : '시각을 지우면 하루 할 일이 된다'}
+                ? '시각을 정하지 않으면 그날 23:59가 마감이에요'
+                : '시각을 지우면 그날 안에 할 일이 돼요'}
           </p>
         </dd>
 
         <dt>종류</dt>
         <dd>
-          {KIND_LABEL[task.kind]} <span className="hint">· 마감 입력이 결정한다</span>
+          {KIND_LABEL[task.kind]} <span className="hint">· 마감 입력에 따라 정해져요</span>
         </dd>
 
         <dt>예상</dt>
@@ -166,7 +173,7 @@ export function TaskDetail({ task, compact = false }: { task: Task; compact?: bo
               ))}
             </div>
           ) : (
-            <span className="hint">사이드바에서 태그를 만든다</span>
+            <span className="hint">태그는 사이드바에서 만들 수 있어요</span>
           )}
         </dd>
 
@@ -183,7 +190,7 @@ export function TaskDetail({ task, compact = false }: { task: Task; compact?: bo
                     <button
                       type="button"
                       className="icon-btn"
-                      title="이 블록만 지운다 (할 일은 남는다)"
+                      title="이 블록만 지우기 (할 일은 남아요)"
                       onClick={() => removeBlock(b.id)}
                     >
                       ×
@@ -192,12 +199,12 @@ export function TaskDetail({ task, compact = false }: { task: Task; compact?: bo
                 ))}
             </ul>
           ) : (
-            <span className="hint">미스케줄 — 리스트에서 타임라인으로 끌어다 놓는다</span>
+            <span className="hint">아직 잡힌 블록이 없어요. 목록에서 타임라인으로 끌어다 놓으세요</span>
           )}
         </dd>
         {kids.length > 0 && (
           <>
-            <dt>하위</dt>
+            <dt>하위 할 일</dt>
             <dd>
               <div className="progress">
                 <div className="progress-bar" style={{ width: `${Math.round(task.progress * 100)}%` }} />
@@ -209,11 +216,11 @@ export function TaskDetail({ task, compact = false }: { task: Task; compact?: bo
           </>
         )}
         <dt>출처</dt>
-        <dd>{task.source}</dd>
+        <dd>{SOURCE_LABEL[task.source]}</dd>
       </dl>
 
       <div className="score-box">
-        <h3>점수 분해</h3>
+        <h3>점수 계산</h3>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span className="score-num">{Number.isFinite(s.score) ? s.score.toFixed(1) : '—'}</span>
           <span className="grade-pill" style={{ background: GRADE_COLOR[s.grade] }}>
@@ -241,7 +248,7 @@ export function TaskDetail({ task, compact = false }: { task: Task; compact?: bo
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           onBlur={commitNotes}
-          placeholder="평문. 마크다운 렌더는 DOMPurify와 같이 붙인다 (10장 7번)"
+          placeholder="메모를 적어 두세요"
         />
       </label>
 
@@ -253,7 +260,7 @@ export function TaskDetail({ task, compact = false }: { task: Task; compact?: bo
           onBlur={() => setArmed(false)}
         >
           {armed
-            ? `정말 지울까? (${kids.length ? `하위 ${kids.length}개 · ` : ''}블록 ${myBlocks.length}개 함께)`
+            ? `정말 삭제할까요? (${kids.length ? `하위 할 일 ${kids.length}개 · ` : ''}블록 ${myBlocks.length}개도 함께)`
             : '할 일 삭제'}
         </button>
       </div>

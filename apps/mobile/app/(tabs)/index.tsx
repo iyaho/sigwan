@@ -23,8 +23,8 @@ import { radius, sp, useTheme } from '@/theme';
 
 const MAIN: [ViewKey, string][] = [
   ['today', '오늘'],
-  ['next7', '1주'],
-  ['month', '월'],
+  ['next7', '7일'],
+  ['month', '30일'],
   ['all', '전체'],
 ];
 /** 인박스로 가는 길이 앱에 없었다. AI 생성 초안이 전부 여기로 들어온다 (3.7.1) */
@@ -32,6 +32,15 @@ const EXTRA: [ViewKey, string][] = [
   ['inbox', '인박스'],
   ['done', '완료함'],
 ];
+
+const EMPTY_TEXT: Record<ViewKey, string> = {
+  today: '오늘 할 일이 없어요.',
+  next7: '앞으로 7일 동안 할 일이 없어요.',
+  month: '앞으로 30일 동안 할 일이 없어요.',
+  all: '할 일이 없어요.',
+  inbox: '인박스가 비어 있어요.',
+  done: '완료한 할 일이 없어요.',
+};
 
 export default function ScheduleScreen() {
   const th = useTheme();
@@ -109,10 +118,10 @@ export default function ScheduleScreen() {
   );
 
   const emptyText = q.trim()
-    ? `"${q.trim()}"로 걸리는 게 없다.`
+    ? `"${q.trim()}" 검색 결과가 없어요.`
     : tagFilter.length
-      ? '이 태그로는 걸리는 게 없다.'
-      : `${label}은(는) 비어 있다.`;
+      ? '이 태그가 붙은 할 일이 없어요.'
+      : EMPTY_TEXT[view];
 
   const Item = ({ k, name }: { k: ViewKey; name: string }) => (
     <Pressable
@@ -264,7 +273,7 @@ export default function ScheduleScreen() {
               {hitsElsewhere > 0 && (
                 <Pressable onPress={() => setView('all')} style={{ alignItems: 'center' }}>
                   <Text style={{ color: th.accent, fontSize: 13, fontWeight: '600' }}>
-                    전체에서 찾기 ({hitsElsewhere}개)
+                    전체에서 보기 ({hitsElsewhere}개)
                   </Text>
                 </Pressable>
               )}

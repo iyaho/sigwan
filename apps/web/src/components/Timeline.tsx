@@ -68,15 +68,15 @@ export function Timeline() {
           <span className="count pct">{pct === null ? '—' : `${pct}%`}</span>
         </span>
         {fixed.total > 0 && (
-          <span className="fixed-count" title="고정 일정 — 지난 것 중 체크한 개수. 점수에는 들어가지 않는다">
+          <span className="fixed-count" title="고정 일정 — 지난 것 중 체크한 개수예요. 점수에는 반영되지 않아요">
             고정 {fixed.done}/{fixed.total}
           </span>
         )}
         {zoom === 'day' || zoom === 'week' ? (
-          <span className="head-hint">Alt = 스냅 해제 · 막대 아래끝 = 길이 조절{zoom === 'week' ? ' · 옆 열로 끌면 날짜 이동' : ''}</span>
+          <span className="head-hint">Alt 누른 채 끌기 = 칸에 안 맞춤 · 막대 아래쪽 끝 = 길이 조절{zoom === 'week' ? ' · 옆 열로 끌면 날짜 이동' : ''}</span>
         ) : (
-          <span className="urg-legend" title="마감 칩 색 = 임박도. 점수의 U와 같은 값">
-            멀다 <i /> 급하다
+          <span className="urg-legend" title="마감 칩 색은 임박도예요. 점수의 U와 같은 값이에요">
+            여유 <i /> 급함
           </span>
         )}
       </div>

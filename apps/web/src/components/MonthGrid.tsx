@@ -203,7 +203,7 @@ export function MonthGrid({ monthStart, compact = false }: { monthStart: Date; c
                         className="mshort"
                         style={{ borderColor: urgencyColor(priorityScore(short[0] as Task, now).urgency) }}
                         title={short.map((t) => t.title).join('\n')}
-                        onClick={(e) => openPop(e, `${d.getMonth() + 1}/${d.getDate()} 하루짜리`, short)}
+                        onClick={(e) => openPop(e, `${d.getMonth() + 1}/${d.getDate()} 하루 할 일`, short)}
                       >
                         +{short.length}
                       </button>

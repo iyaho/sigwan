@@ -148,9 +148,9 @@ export function gradeOf(score: number): Grade {
 }
 
 export const GRADE_LABEL: Record<Grade, string> = {
-  now: '지금당장',
-  today: '오늘안에',
-  week: '이번주',
+  now: '지금 당장',
+  today: '오늘 안에',
+  week: '이번 주',
   later: '여유',
 };
 

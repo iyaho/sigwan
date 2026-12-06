@@ -70,7 +70,7 @@ export function TodayWidget({
           style={{ flex: 1, width: 'match_parent', justifyContent: 'center', alignItems: 'center' }}
         >
           <TextWidget
-            text={data.total ? '오늘 할 일을 다 끝냈다' : '오늘은 비어 있다'}
+            text={data.total ? '오늘 할 일을 다 끝냈어요' : '오늘은 할 일이 없어요'}
             style={{ fontSize: 13, color: c(th.textFaint) }}
           />
         </FlexWidget>
@@ -170,7 +170,7 @@ export function TodayWidgetError({ th }: { th: Theme }) {
     >
       <TextWidget text="시관" style={{ fontSize: 12, color: c(th.textFaint) }} />
       <TextWidget
-        text="할 일을 못 읽었다 — 눌러서 앱 열기"
+        text="할 일을 불러오지 못했어요 — 눌러서 앱 열기"
         style={{ fontSize: 13, color: c(th.text) }}
       />
     </FlexWidget>

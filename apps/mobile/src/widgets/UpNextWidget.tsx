@@ -36,7 +36,7 @@ export function UpNextWidget({ items, rows, th }: { items: UpNextItem[]; rows: n
 
       {shown.length === 0 ? (
         <FlexWidget style={{ flex: 1, width: 'match_parent', justifyContent: 'center', alignItems: 'center' }}>
-          <TextWidget text="잡힌 일정이 없다" style={{ fontSize: 13, color: c(th.textFaint) }} />
+          <TextWidget text="잡힌 일정이 없어요" style={{ fontSize: 13, color: c(th.textFaint) }} />
         </FlexWidget>
       ) : (
         shown.map((it) => (

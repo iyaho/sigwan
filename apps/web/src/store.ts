@@ -409,14 +409,14 @@ export const useStore = create<State>((set, get) => ({
     });
     set({ proposals: res.proposals, autoResult: res, autoRange: r, autoEdited: false });
     if (st.autoEdited) {
-      set({ notice: '범위를 바꿔 다시 계산했다 — 옮겨둔 제안은 사라졌다' });
+      set({ notice: '범위를 바꿔서 다시 계산했어요. 직접 옮긴 제안은 초기화됐어요.' });
     } else if (!res.proposals.length) {
       set({
         notice: res.unplaced.length
-          ? '넣을 자리가 없다 — 아래에서 이유를 본다'
+          ? '넣을 자리가 없어요. 아래에서 이유를 확인해 보세요.'
           : r === 'today'
-            ? '오늘 남은 시간에는 넣을 자리가 없다'
-            : '자동으로 잡을 할 일이 없다',
+            ? '오늘 남은 시간에는 넣을 자리가 없어요'
+            : '자동으로 잡을 할 일이 없어요',
       });
     }
   },
@@ -457,7 +457,7 @@ export const useStore = create<State>((set, get) => ({
       proposals: [],
       autoResult: null,
       autoEdited: false,
-      notice: `${ps.length}개 · ${Math.round((min / 60) * 10) / 10}시간을 넣었다`,
+      notice: `${ps.length}개 · ${Math.round((min / 60) * 10) / 10}시간을 넣었어요`,
     });
   },
 
@@ -692,7 +692,7 @@ export const useStore = create<State>((set, get) => ({
     const want = remainingToSchedule(t, get().blocks) || Math.max(t.estimate_min, 15);
     const fit = fitBlock({ start: startAt, wantMinutes: want, existing: get().blocks });
     if (fit.tooSmall) {
-      set({ notice: `여기는 ${fit.minutes}분뿐이라 잡지 않았다` });
+      set({ notice: `여기는 빈 시간이 ${fit.minutes}분뿐이라 잡지 않았어요` });
       return fit;
     }
 
